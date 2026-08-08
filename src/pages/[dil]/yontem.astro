@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import { t, diller, type Dil } from '../../i18n/ui';
+
+export async function getStaticPaths() {
+  return Object.keys(diller).map((dil) => ({ params: { dil } }));
+}
+
+const dil = Astro.params.dil as Dil;
+const c = t(dil);
+
+const tr = {
+  baslik: 'Yöntem',
+  giris:
+    'Buradaki her ölçüm aynı beş kuralla yapılır. Bu kurallar, bir yılda 545 varyant test ederken üç kez “bulduk” deyip sonra çürüttüğümüz şeylerden öğrenildi.',
+  maddeler: [
+    {
+      b: 'Eşik seçilen veri ile doğrulanan veri ayrıdır',
+      m: 'Parametreler 30 coinlik bir sette seçilir, kural değiştirilmeden 71 farklı coinde çalıştırılır. Yalnızca ikinci sette de ayakta kalan sonuç raporlanır. Tek veri setinde “anlamlı” çıkan bir bulgunun tersine dönmesi istisna değil, kuraldır.',
+    },
+    {
+      b: 'Her sinyalin eşlenmiş bir kontrolü vardır',
+      m: '“Şu desenden sonra fiyat %86 ihtimalle şuraya gitti” cümlesi tek başına bilgi taşımaz — aynı uzaklıktaki rastgele bir seviye de benzer oranda ziyaret edilebilir. O yüzden her sinyal, aynı coinde ve aynı günde seçilmiş kontrol gözlemleriyle karşılaştırılır.',
+    },
+    {
+      b: 'Güven aralıkları gün bloklarıyla hesaplanır',
+      m: 'Aynı gün onlarca coin birlikte sinyal verir; bunlar bağımsız gözlem değildir. İşlemleri bağımsız sayan standart hata gerçeğin 3-4 katı dar çıkar ve olmayan bulguları anlamlı gösterir. Bootstrap örneklemesi işlem düzeyinde değil gün düzeyinde yapılır.',
+    },
+    {
+      b: 'Maliyet baştan düşülür',
+      m: 'Binance vadeli işlemlerde taker komisyonu %0,05, gidiş-dönüş 10 baz puan. Bu, ölçülen kenarın önüne konur; sonrasına değil. Kenarı 3 baz puan olan bir kural “çalışıyor” değildir.',
+    },
+    {
+      b: 'Bedava oran yasası hesaba katılır',
+      m: 'Sabit hedef/stop ile işlem yapıldığında, sürüklenmesiz bir seride kazanma oranı stop/(hedef+stop) çıkar. Hedef %2 / stop %10 kurgusunda %83 kazanma oranı bedavadır — beceri değil aritmetiktir. Raporlanan her kazanma oranı bu bedava orandan farkıyla verilir.',
+    },
+  ],
+  kapanis:
+    'Ham veri Binance genel API’sinden alınır ve ölçüm betikleri talep üzerine paylaşılır. Bir sonucun tekrar üretilemiyorsa, yanlış olduğunu varsayın.',
+};
+
+const en = {
+  baslik: 'Method',
+  giris:
+    'Every measurement here follows the same five rules. They were learned the hard way: across 545 tested variants, three findings looked significant and later collapsed.',
+  maddeler: [
+    {
+      b: 'Thresholds are chosen on one dataset, validated on another',
+      m: 'Parameters are selected on a 30-coin set, then the rule runs unchanged on 71 different coins. Only results that survive the second set are reported. A finding that reverses out of sample is the rule, not the exception.',
+    },
+    {
+      b: 'Every signal has a matched control',
+      m: '“Price reached the level 86% of the time after this pattern” carries no information on its own — a random level at the same distance may be visited just as often. Each signal is compared against control observations from the same coin and the same days.',
+    },
+    {
+      b: 'Confidence intervals use day blocks',
+      m: 'Dozens of coins fire on the same day; those are not independent observations. Standard errors that treat trades as independent come out 3-4x too narrow and make noise look significant. Bootstrap resampling is done at the day level.',
+    },
+    {
+      b: 'Costs are subtracted first',
+      m: 'Binance futures taker fee is 0.05%, so a round trip costs 10 basis points. That number sits in front of any measured edge, not after it. A rule with a 3 bp edge does not “work”.',
+    },
+    {
+      b: 'The free-rate law is accounted for',
+      m: 'With fixed target and stop on a driftless series, the win rate is exactly stop/(target+stop). A 2% target with a 10% stop wins 83% of the time for free — arithmetic, not skill. Every reported win rate is given as its distance from that free rate.',
+    },
+  ],
+  kapanis:
+    'Raw data comes from the public Binance API and measurement scripts are shared on request. If a result cannot be reproduced, assume it is wrong.',
+};
+
+const s = dil === 'tr' ? tr : en;
+---
+
+<Base dil={dil} baslik={`${s.baslik} — ${c('site.ad')}`} aciklama={s.giris}>
+  <article class="dar" style="padding-block: 2.8rem 1rem">
+    <h1>{s.baslik}</h1>
+    <p class="girizgah">{s.giris}</p>
+
+    {
+      s.maddeler.map((m, i) => (
+        <section>
+          <h2>
+            {i + 1}. {m.b}
+          </h2>
+          <p>{m.m}</p>
+        </section>
+      ))
+    }
+
+    <hr />
+    <p class="notr">{s.kapanis}</p>
+  </article>
+</Base>

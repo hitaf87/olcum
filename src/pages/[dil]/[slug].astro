@@ -1,0 +1,58 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { t, yol, type Dil } from '../../i18n/ui';
+
+export async function getStaticPaths() {
+  const hepsi = await getCollection('yazilar');
+  return hepsi.map((yazi) => {
+    const [dil, ...kalan] = yazi.id.split('/');
+    return { params: { dil, slug: kalan.join('/') }, props: { yazi } };
+  });
+}
+
+const { yazi } = Astro.props;
+const dil = Astro.params.dil as Dil;
+const c = t(dil);
+const { Content, remarkPluginFrontmatter } = await render(yazi);
+
+const digerDil: Dil = dil === 'tr' ? 'en' : 'tr';
+const digerYol = yazi.data.esdeger ? `/${digerDil}/${yazi.data.esdeger}` : yol(digerDil);
+
+const dakika = Math.max(1, Math.round((remarkPluginFrontmatter?.kelime ?? 900) / 200));
+const bicimle = (d: Date) =>
+  d.toLocaleDateString(dil === 'tr' ? 'tr-TR' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<Base dil={dil} baslik={`${yazi.data.baslik} — ${c('site.ad')}`} aciklama={yazi.data.ozet} digerYol={digerYol}>
+  <article class="dar" style="padding-block: 2.6rem 1rem">
+    <div class="satir" style="display:flex;gap:0.7rem;font-size:0.8rem;color:var(--metin-soluk)">
+      <span>{bicimle(yazi.data.tarih)}</span>
+      <span>·</span>
+      <span>{dakika} {c('yazi.okuma')}</span>
+    </div>
+
+    <h1 style="margin-top:0.5rem">{yazi.data.baslik}</h1>
+    <p class="girizgah">{yazi.data.ozet}</p>
+
+    <dl class="kunye">
+      <div>
+        <dt>{c('yazi.veri')}</dt>
+        <dd>{yazi.data.veri}</dd>
+      </div>
+      <div>
+        <dt>{c('nav.yontem')}</dt>
+        <dd>{yazi.data.kapsam}</dd>
+      </div>
+      <div>
+        <dt>{c('yazi.ozet')}</dt>
+        <dd>{yazi.data.sonuc}</dd>
+      </div>
+    </dl>
+
+    <Content />
+
+    <hr />
+    <p><a href={yol(dil)}>← {c('yazi.geri')}</a></p>
+  </article>
+</Base>

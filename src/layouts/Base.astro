@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import { t, yol, diller, type Dil } from '../i18n/ui';
+
+interface Props {
+  dil: Dil;
+  baslik: string;
+  aciklama?: string;
+  /** Diğer dildeki karşılığı varsa dil değiştirici oraya gider. */
+  digerYol?: string;
+}
+
+const { dil, baslik, aciklama, digerYol } = Astro.props;
+const c = t(dil);
+const digerDil: Dil = dil === 'tr' ? 'en' : 'tr';
+const digerHedef = digerYol ?? yol(digerDil);
+const aciklamaSon = aciklama ?? c('site.aciklama');
+---
+
+<!doctype html>
+<html lang={dil}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{baslik}</title>
+    <meta name="description" content={aciklamaSon} />
+    <meta property="og:title" content={baslik} />
+    <meta property="og:description" content={aciklamaSon} />
+    <meta property="og:type" content="website" />
+    <link rel="alternate" hreflang={digerDil} href={digerHedef} />
+    <link rel="alternate" hreflang={dil} href={Astro.url.pathname} />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%93%8F%3C/text%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header class="ustbar">
+      <div class="kabuk ustbar-ic">
+        <a class="marka" href={yol(dil)}>{c('site.ad')}<span>.</span></a>
+        <nav>
+          <a href={yol(dil)}>{c('nav.yazilar')}</a>
+          <a href={yol(dil, 'yontem')}>{c('nav.yontem')}</a>
+          <a href={digerHedef}>{c('dil.gec')}</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="kabuk">
+      <slot />
+
+      <div class="dar">
+        <aside class="uyari">
+          <strong>{c('uyari.baslik')}</strong>
+          {c('uyari.metin')}
+        </aside>
+      </div>
+    </main>
+
+    <footer>
+      <div class="kabuk satir">
+        <span>{c('site.ad')} — {c('site.slogan')}</span>
+        <span style="margin-left:auto">{c('altbilgi.hak')}</span>
+      </div>
+    </footer>
+  </body>
+</html>
