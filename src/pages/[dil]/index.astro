@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { t, yol, diller, type Dil } from '../../i18n/ui';
+import { t, yol, yaziYolu, diller, type Dil } from '../../i18n/ui';
 
 export async function getStaticPaths() {
   return Object.keys(diller).map((dil) => ({ params: { dil } }));
@@ -35,7 +35,7 @@ const bicimle = (d: Date) =>
       {
         hepsi.map((y) => (
           <li>
-            <a href={`/${y.id}`}>
+            <a href={yaziYolu(y.id)}>
               <div class="satir">
                 <span>{bicimle(y.data.tarih)}</span>
                 <span>·</span>

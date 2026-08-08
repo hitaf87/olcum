@@ -60,7 +60,21 @@ export function t(dil: Dil) {
     (metin[dil] as Record<string, string>)[anahtar] ?? metin.tr[anahtar];
 }
 
-/** '/tr/...' veya '/en/...' — dil önekli yol üretir. */
+/** Dağıtım taban yolu ('/olcum' ya da kendi alan adında '/'). */
+function taban(): string {
+  return import.meta.env.BASE_URL.replace(/\/+$/, '');
+}
+
+/**
+ * Dil önekli yol üretir; başına dağıtım tabanını ekler.
+ * GitHub Pages proje deposunda site /olcum/ altında yayınlanıyor.
+ * Kendi alan adına geçilince BASE_URL '/' olur ve burası kendiliğinden düzelir.
+ */
 export function yol(dil: Dil, ...parcalar: string[]): string {
-  return '/' + [dil, ...parcalar.filter(Boolean)].join('/');
+  return taban() + '/' + [dil, ...parcalar.filter(Boolean)].join('/') + '/';
+}
+
+/** Koleksiyon id'sinden ('tr/slug') tam bağlantı üretir. */
+export function yaziYolu(id: string): string {
+  return `${taban()}/${id}/`;
 }

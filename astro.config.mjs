@@ -10,9 +10,15 @@ function kelimeSay() {
   };
 }
 
+// Kendi alan adına geçildiğinde: TABAN='/' ve SITE='https://alanadi.com'
+const SITE = process.env.SITE_URL ?? 'https://hitaf87.github.io';
+const TABAN = process.env.SITE_BASE ?? '/olcum';
+
 export default defineConfig({
+  site: SITE,
+  base: TABAN,
+  trailingSlash: 'always',
   integrations: [mdx()],
-  site: 'https://example.com', // alan adı alınınca değiştir
   markdown: {
     remarkPlugins: [kelimeSay],
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },

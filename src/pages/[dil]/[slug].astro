@@ -17,7 +17,7 @@ const c = t(dil);
 const { Content, remarkPluginFrontmatter } = await render(yazi);
 
 const digerDil: Dil = dil === 'tr' ? 'en' : 'tr';
-const digerYol = yazi.data.esdeger ? `/${digerDil}/${yazi.data.esdeger}` : yol(digerDil);
+const digerYol = yazi.data.esdeger ? yol(digerDil, yazi.data.esdeger) : yol(digerDil);
 
 const dakika = Math.max(1, Math.round((remarkPluginFrontmatter?.kelime ?? 900) / 200));
 const bicimle = (d: Date) =>

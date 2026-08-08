@@ -1,0 +1,127 @@
+---
+baslik: "Repaint'in fiyatı: aynı gösterge geçmişte +202 bp, canlıda −1,6 bp"
+ozet: "Nadaraya-Watson zarfını iki kez kodladık — bir kez grafikte göründüğü gibi, bir kez o an gerçekten hesaplanabildiği gibi. Sinyallerin %45,5'i canlı sürümde hiç yok. Aradaki fark 200 baz puan."
+tarih: 2026-08-08
+veri: "20 coin · 8.467 sinyal"
+kapsam: "Repaint / nedensel karşılaştırma"
+sonuc: "İllüzyon 200 bp"
+---
+
+import Karar from '../../../components/Karar.astro';
+import Cubuk from '../../../components/Cubuk.astro';
+
+TradingView'ın en beğenilen göstergelerinden biri **Nadaraya-Watson Envelope.** Grafiğe eklediğinizde gördüğünüz şey etkileyici: yumuşak bir zarf, fiyatın neredeyse her tepesine ve her dibine oturuyor. Zarfın dışına taşan her nokta, geriye dönük bakıldığında mükemmel bir dönüş noktası gibi duruyor.
+
+Bu görüntünün bir sebebi var ve göstergeyle ilgili değil.
+
+<Karar
+  baslik="Ölçüm"
+  maddeler={[
+    {
+      iddia: 'Grafikte gördüğünüz sinyaller o an mevcuttu',
+      durum: 'ters',
+      ozet: 'Geriye dönük sürümdeki 8.467 sinyalin %45,5’i, nedensel (canlı) sürümde hiç yok. %24,4’ü var ama başka barda — medyan 2 bar kayma.',
+    },
+    {
+      iddia: 'Gösterge dönüş noktalarını yakalıyor',
+      durum: 'ters',
+      ozet: 'Geriye dönük sürüm 2 saatte +201,6 bp veriyor. Aynı kural nedensel hesaplandığında −1,6 bp. Aradaki 203 baz puan tamamen illüzyon.',
+    },
+    {
+      iddia: 'Sorun bu göstergeye özgü',
+      durum: 'sifir',
+      ozet: 'Hayır — her iki yanındaki barlardan hesaplanan tüm yumuşatıcılar aynı şeyi yapar. Çekirdek regresyonu, düzeltilmiş ortalamalar, bazı zigzag ve kanal göstergeleri.',
+    },
+  ]}
+/>
+
+## Neden zarf o kadar iyi oturuyor
+
+Nadaraya-Watson bir **çekirdek regresyonu.** Her bar için, o barın **çevresindeki** barların ağırlıklı ortalamasını alır. Ağırlık uzaklıkla azalır — Gauss çekirdeği.
+
+Kritik kelime: **çevresindeki.** Yani soldaki barlar kadar **sağdaki** barlar da hesaba giriyor.
+
+Bir grafiğe geriye dönük baktığınızda, 50 bar öncesinin zarf değeri, o bardan *sonra* gelen 20 barın da katkısıyla hesaplanmıştır. Zarf o tepeyi biliyor, çünkü tepeyi **görerek** çizildi.
+
+Canlıda ise sağ tarafta bar yok. En son barın değeri yalnızca geçmişten hesaplanabilir — ve bir sonraki bar geldiğinde, o değer **yeniden hesaplanır ve değişir.** Geçmiş yeniden boyanır. Adı buradan geliyor: *repaint*.
+
+## İki kez kodladık
+
+Aynı göstergeyi iki sürümde yazdık ve 20 coinin bir yıllık verisinde çalıştırdık. Ayarlar standart: Gauss çekirdeği, bant genişliği 8, zarf çarpanı 3.
+
+**GÖRÜNEN sürüm:** her barın değeri, o barın iki yanındaki barlardan. Grafiğe geriye dönük baktığınızda ekranda gördüğünüz şey.
+
+**CANLI sürüm:** her barın değeri, yalnızca o bara kadarki barlardan. O an gerçekten elinizde olan şey.
+
+Sinyal tanımı ikisinde de aynı: fiyat üst zarfın üstüne çıktığında kontrarian short.
+
+## Sinyaller nereye gitti
+
+<div class="tablo-kutu">
+
+| | Sinyal |
+|---|---|
+| GÖRÜNEN (geriye bakınca) | 8.467 |
+| CANLI (o an) | 7.891 |
+
+</div>
+
+Sayılar yakın. Ama **aynı sinyaller değil:**
+
+<Cubuk
+  baslik="Geriye dönük sürümdeki 8.467 sinyalin canlı sürümdeki akıbeti"
+  aAd="sinyal payı"
+  birim="%"
+  altyazi="Eşleştirme ±5 bar toleransla yapıldı. Yani 'başka barda' satırı, en fazla 5 bar kaymış olanlar."
+  satirlar={[
+    { etiket: 'canlıda HİÇ YOK', not: '3.849 sinyal', a: 45.5 },
+    { etiket: 'var ama başka barda', not: '2.067 · medyan 2 bar', a: 24.4 },
+    { etiket: 'aynı barda', not: '2.551 sinyal', a: 30.1 },
+  ]}
+/>
+
+Geriye dönük grafikte gördüğünüz sinyallerin **yalnızca %30'u**, o an gerçekten aynı yerde vardı. Neredeyse yarısı hiç yoktu — sonradan, gelecekteki barlar hesaba katıldığında ortaya çıktı.
+
+## Performans farkı
+
+<div class="tablo-kutu">
+
+| Ufuk | Sürüm | Sinyal | Ortalama | Komisyon sonrası |
+|---|---|---|---|---|
+| 2 saat | **GÖRÜNEN** | 8.467 | <span class="olumlu">+201,61 bp</span> | +191,61 |
+| 2 saat | **CANLI** | 7.891 | <span class="olumsuz">−1,59 bp</span> | −11,59 |
+| 6 saat | **GÖRÜNEN** | 8.467 | <span class="olumlu">+253,34 bp</span> | +243,34 |
+| 6 saat | **CANLI** | 7.891 | <span class="olumsuz">−10,43 bp</span> | −20,43 |
+
+</div>
+
+<div class="bulgu">
+<span class="etiket">Bulgu</span>
+Geriye dönük sürüm işlem başına <strong>%2'nin üstünde</strong> getiri gösteriyor. Aynı kural, o an hesaplanabilen veriyle çalıştırıldığında <strong>sıfır ya da negatif.</strong> Aradaki 203 baz puan göstergenin performansı değil, geleceği görmenin değeri.
+</div>
+
+Bu, "backtest gerçeğin biraz üstünde çıkar" durumu değil. Ölçülen fark **iki yüz kat.**
+
+## Nasıl fark edilir
+
+Bu tuzağın en sinsi tarafı, hiçbir uyarı vermemesi. Gösterge yanlış hesaplamıyor, tanımı gereği böyle çalışıyor. Kullanıcı da kötü niyetli değil — grafikte gördüğü şeye inanıyor.
+
+Üç kontrol yeterli:
+
+**Ayarlarda "repaint" seçeneği var mı.** Varsa ve varsayılan açıksa, gördüğünüz her şey şüphelidir. Kapatın; gösterge birden çok daha az etkileyici görünecektir. O daha az etkileyici hal, gerçek olandır.
+
+**Gösterge geçmiş barları değiştiriyor mu.** Grafiği açık bırakın, yeni bar gelsin, önceki barların çizgisine bakın. Yer değiştiriyorsa repaint ediyor.
+
+**Nasıl hesaplandığını sorun.** "Çevresindeki barların ortalaması", "yumuşatılmış", "kernel", "her iki yönde" gibi ifadeler geçiyorsa, gelecek bilgisi kullanılıyor demektir. Zigzag ve bazı kanal/pivot göstergeleri de aynı sınıfta.
+
+## Daha genel ders
+
+Repaint, geriye bakış yanlılığının en görünür hali — ama tek hali değil. Aynı ailenin diğer üyeleri daha sessiz çalışır:
+
+- Evreni bugünün likit coinlerinden kurup geçen yılı test etmek (bugün likit olanlar, geçen yıl kazananlardır)
+- Eşiği tüm veriye bakarak seçip aynı veride test etmek
+- Bir mumda hem hedefe hem stopa değinildiğinde iyimser olanı saymak
+
+Hepsinin ortak yapısı şu: **ölçüm anında sahip olmadığınız bilgiyi ölçüme sızdırmak.** Repaint bunu grafikte görünür şekilde yaptığı için öğreticidir; diğerleri aynı şeyi rakamların içinde yapar.
+
+Bir sonucun bu tuzağa düşüp düşmediğini anlamanın tek güvenilir yolu, kuralı **eşiğini seçmediğiniz veride** yeniden çalıştırmak.
