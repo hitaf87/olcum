@@ -1,0 +1,141 @@
+---
+baslik: "Göstergenin 'çalıştığını' görmek: eş zamanlı +0,274, öncü −0,006"
+ozet: "Yükselişte alıcı oranı gerçekten artıyor — hem de devasa şekilde. 982.000 mumda ölçtük. Ama o bilgi bir sonraki muma hiç taşınmıyor. Bu iki sayı arasındaki uçurum, teknik analizin en yaygın yanılgısını açıklıyor."
+tarih: 2026-08-08
+veri: "30 coin · 1 yıl · 982.000 mum"
+kapsam: "Eş zamanlı / öncü ayrımı"
+sonuc: "Ölçüm gerçek, tahmin sıfır"
+---
+
+import Karar from '../../../components/Karar.astro';
+import Cubuk from '../../../components/Cubuk.astro';
+
+Bir grafiğe bakıp "bu gösterge çalışıyor" dediğinizde, neredeyse her zaman **eş zamanlı** bir ilişki görürsünüz: fiyat yükselirken göstergenin de yükseldiğini.
+
+Sorun şu ki işlem yapabilmek için gereken şey bu değil. Gereken, göstergenin hareketten **önce** hareket etmesi.
+
+Bu iki şeyi ayırmak, ölçümlerimizde en çok fikir çürüten tek adım oldu. En temiz örneği alıcı oranında görülüyor.
+
+<Karar
+  baslik="Tek soru, iki cevap"
+  maddeler={[
+    {
+      iddia: 'Yükselişlerde alıcı oranı artar',
+      durum: 'dogru',
+      ozet: 'Korelasyon +0,274. On dilimde mükemmel monoton: en düşük dilimde mum −32,7 bp, en yüksek dilimde +28,4 bp. 61 baz puanlık yayılım.',
+    },
+    {
+      iddia: 'Bu bilgi bir sonraki mumu tahmin eder',
+      durum: 'sifir',
+      ozet: 'Korelasyon −0,006. Aynı on dilimde sonraki mum getirileri +0,93 ile −0,59 bp arasında, sıralama neredeyse tersine dönüyor.',
+    },
+    {
+      iddia: 'En sert hareketlerde devam gelir',
+      durum: 'sifir',
+      ozet: 'İç örnekte "alıcı >0,70 ve mum >+200 bp" hücresi +25,4 bp verdi. Kural değiştirilmeden 71 yeni coinde çalıştırıldı: +3,1 bp, komisyon sonrası negatif.',
+    },
+  ]}
+/>
+
+## Alıcı oranı nedir
+
+Her mumda gerçekleşen işlemlerin ne kadarının **agresif alıcılardan** geldiğini gösterir: piyasa emriyle satış emirlerini yiyenlerin payı. Binance bu veriyi her mum için doğrudan yayınlıyor, hesaplamaya gerek yok.
+
+```
+alıcı oranı = taker alış hacmi / toplam hacim
+```
+
+Sezgi net: fiyat yükseliyorsa alıcılar agresiftir, oran 0,5'in üstüne çıkar. Ölçüm bu sezgiyi doğruluyor — hem de beklenenden güçlü şekilde.
+
+## İki soru, tek tablo
+
+30 coin, 1 yıllık 15 dakikalık veri, 982.000 mum. Alıcı oranına göre on eşit dilime ayırdık. Her dilim için iki şey ölçtük: **o mumun** getirisi ve **bir sonraki mumun** getirisi.
+
+<Cubuk
+  baslik="Alıcı oranı dilimlerine göre getiriler"
+  aAd="aynı mumun getirisi (eş zamanlı)"
+  bAd="sonraki mumun getirisi (öncü)"
+  birim="bp"
+  altyazi="Aynı ölçekte çizildi. Eş zamanlı seri 61 baz puanlık bir yelpazeye yayılırken, öncü seri sıfırın etrafında görünmez kalıyor."
+  satirlar={[
+    { etiket: '1. dilim', not: '0,00–0,36', a: -32.7, b: 0.93 },
+    { etiket: '2. dilim', not: '0,36–0,41', a: -32.2, b: 0.6 },
+    { etiket: '3. dilim', not: '0,41–0,44', a: -26.8, b: 0.49 },
+    { etiket: '4. dilim', not: '0,44–0,47', a: -19.1, b: 0.42 },
+    { etiket: '5. dilim', not: '0,47–0,49', a: -7.6, b: 0.84 },
+    { etiket: '6. dilim', not: '0,49–0,52', a: 9.7, b: 0.13 },
+    { etiket: '7. dilim', not: '0,52–0,54', a: 23.1, b: -0.43 },
+    { etiket: '8. dilim', not: '0,54–0,58', a: 28.4, b: -0.33 },
+    { etiket: '9. dilim', not: '0,58–0,62', a: 30.1, b: -0.75 },
+    { etiket: '10. dilim', not: '0,62–1,00', a: 28.4, b: -0.59 },
+  ]}
+/>
+
+Sol seri kusursuz bir merdiven. Sağ seri düz bir çizgi — hatta hafifçe ters eğimli.
+
+```
+alıcı oranı ↔ AYNI mumun getirisi   : +0,274
+alıcı oranı ↔ SONRAKİ mumun getirisi: −0,006
+```
+
+<div class="bulgu">
+<span class="etiket">Bulgu</span>
+Gösterge doğru ölçüyor ama tahmin etmiyor. Alıcı oranı yükselişin **sebebi değil, kendisi** — fiyat yükseldi demek, alıcılar satış emirlerini yedi demek. İkisi aynı olayın iki ayrı ölçümü.
+</div>
+
+Termometreyle ateş ölçmek gibi: sıcaklık gerçek, ama termometreye bakarak yarın hasta olup olmayacağınızı bilemezsiniz.
+
+## Neden bu kadar yanıltıcı
+
+Grafikte gördüğünüz her şey **geçmiştir.** Yükselişi ve göstergenin aynı anda yükselişini yan yana görürsünüz; zihin bunu "gösterge haber verdi" diye kaydeder. Oysa ikisi aynı anda oldu.
+
+İşlem yapabilmek için bilgiyi hareket **olmadan önce** görmeniz gerekir. Siz gördüğünüzde hareket zaten olmuştur — ve alacağınız fiyat, hareketten sonraki fiyattır.
+
+Bu, göstergelerin çoğunun neden geriye dönük bakışta ikna edici, ileriye dönük kullanımda etkisiz olduğunun tek cümlelik açıklaması.
+
+## "Ama en sert hareketlerde farklıdır"
+
+Makul bir itiraz: belki normal koşullarda taşınmıyor ama **patlama anlarında** devam geliyordur.
+
+Test ettik. Alıcı oranı 0,70'in üstünde **ve** mum %2'den fazla yükselmiş durumları ayırdık — yani ezici alıcı baskısı altındaki sert yükselişler.
+
+<div class="tablo-kutu">
+
+| Koşul | Olay | Sonraki mum | 3 mum sonra |
+|---|---|---|---|
+| alıcı > 0,60 | 138.576 | −0,75 bp | −0,89 |
+| alıcı > 0,70 | 30.900 | −0,51 bp | −0,59 |
+| alıcı > 0,80 | 6.364 | −0,26 bp | −2,09 |
+| alıcı > 0,70 **ve** mum > +100 bp | 1.364 | −1,15 bp | +1,38 |
+| alıcı > 0,70 **ve** mum > +200 bp | 131 | **+25,38 bp** | +42,61 |
+| alıcı < 0,30 **ve** mum < −100 bp | 2.097 | +2,90 bp | +6,88 |
+
+</div>
+
+Bir hücre öne çıkıyor: en sert yükselişlerde sonraki mum **+25,4 baz puan.** Gün-blok güven aralığı [+3,42, +48,49] — sıfırı dışlıyor. En iyi günler çıkarıldığında bile pozitif kalıyor.
+
+Umut verici görünüyordu. Kuralı önceden yazıp — *alıcı > 0,70 ve mum > +150 bp → 2 mum tut* — hiç bakmadığımız **71 yeni coinde** çalıştırdık:
+
+<div class="tablo-kutu">
+
+| Veri seti | İşlem | Ham | Net (komisyon sonrası) | %95 aralık |
+|---|---|---|---|---|
+| İç örnek (30 coin) | 366 | +23,06 bp | <span class="olumlu">+15,06</span> | [−2,42, +33,09] |
+| **Dış örnek (71 coin)** | 1.324 | +3,08 bp | <span class="olumsuz">−4,92</span> | [−14,35, +5,35] |
+| Ayna SHORT (dış örnek) | 2.120 | −10,52 bp | <span class="olumsuz">−18,52</span> | [−27,55, −10,05] |
+
+</div>
+
+İç örnekte +23 olan etki, yeni coinlerde **+3.** Ve ayna testi — sert düşüş + ezici satıcı baskısından sonra short — anlamlı şekilde **negatif.**
+
+Gerçek bir momentum yasası olsaydı iki yönde de çalışırdı. Tek yönde görünmesi, ölçüm döneminin genel olarak yükselen bir yıl olmasının izi.
+
+## Çıkarım
+
+Yeni bir gösterge fikri duyduğunuzda ilk yapılacak iş onu geriye dönük grafikte aramak değil, şu iki soruyu ayırmaktır:
+
+**Gösterge hareketle aynı anda mı hareket ediyor, önce mi?**
+
+Çoğu fikir bu ayrımda ölür — ve ölçmesi, tam bir strateji kurup test etmekten çok daha hızlıdır. Aynı mumdaki ilişkiyle bir sonraki mumdaki ilişkiyi karşılaştırmak birkaç satır kod alır.
+
+Alıcı oranında bu iki sayı **+0,274** ve **−0,006**. Aradaki uçurum, bir göstergenin "çalışıyor görünmesi" ile çalışması arasındaki farkın tamamıdır.

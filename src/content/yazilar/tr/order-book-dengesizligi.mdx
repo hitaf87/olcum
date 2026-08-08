@@ -1,0 +1,162 @@
+---
+baslik: "Order book dengesizliğini 90 dakika canlı dinledik: fark 0,16 baz puan"
+ozet: "Emir defterindeki alış/satış dengesizliği yön verir mi? 732 sembolü canlı dinleyip 5.290 olay topladık. Cevap net — ve yol boyunca filtresiz taramanın neden hep aynı tuzağa düştüğünü de bulduk."
+tarih: 2026-08-08
+veri: "canlı akış · 732 sembol · 90 dk"
+kapsam: "Rastgele kontrol gruplu"
+sonuc: "Fark ≈ 0, gereken 8 bp"
+---
+
+import Karar from '../../../components/Karar.astro';
+import AralikGrafik from '../../../components/AralikGrafik.astro';
+import Cubuk from '../../../components/Cubuk.astro';
+
+Geçmiş veri gerekmeyen bir fikir: **anlık emir defterine bak, alış tarafı satış tarafından ağır basan coini bul, o yönde işlem aç.**
+
+Mantıklı görünüyor. Defterdeki dengesizlik, o an kimin daha istekli olduğunu gösterir. Test edilebilir de — geçmiş veri indirmeye bile gerek yok, canlı akışı dinlemek yeterli.
+
+Dinledik.
+
+<Karar
+  baslik="Sonuç"
+  maddeler={[
+    {
+      iddia: 'Uç dengesizlik yön verir',
+      durum: 'sifir',
+      ozet: '5.290 olay. En uç dengesizlikli coinlerle rastgele seçilen coinler arasındaki fark 60 saniyede +0,16 bp. Gereken 8 bp.',
+    },
+    {
+      iddia: 'Dengesizlik ne kadar uçsa o kadar güçlü',
+      durum: 'sifir',
+      ozet: 'Şiddet dilimlerinde desen yok: 0,50–0,80 aralığında +6,92, 0,80–0,95’te −0,51, 0,95 üstünde +0,61. Monoton değil.',
+    },
+    {
+      iddia: 'Filtresiz “en uç” taraması işe yarar',
+      durum: 'ters',
+      ozet: 'Filtresiz tarama bilgi değil likidite yokluğu buluyor. Evren daraltılmadan ölçtüğümüzde +4,90 bp’lik sahte bir kenar çıktı.',
+    },
+  ]}
+/>
+
+## Kurgu
+
+Binance'in `!bookTicker` akışı, tüm sembollerin en iyi alış ve satış kotasyonunu tek bağlantıdan yayınlıyor. Ölçtüğümüzde saniyede ~99 mesaj, 732 sembol — bant genişliği açısından önemsiz.
+
+Her 5 saniyede bir tüm piyasayı taradık:
+
+```
+dengesizlik = (alış büyüklüğü − satış büyüklüğü) / toplam
+              (fiyat × miktar, yani dolar cinsinden)
+```
+
+Sonra iki grup oluşturduk: **en uç dengesizlikli 5 coin** ve **rastgele seçilmiş 5 coin.** İkisinin de 60, 300 ve 900 saniye sonraki getirisini kaydettik.
+
+Kontrol grubu şart. Piyasa toptan yükseliyorsa uç coinler de yükselir; anlamlı olan tek şey **aradaki farktır.**
+
+Başarı çizgisini baştan koyduk: gidiş-dönüş taker komisyonu 8-10 baz puan. Fark bunun altındaysa, istatistiksel olarak "anlamlı" çıksa bile para kaybettirir.
+
+## Birinci ölçüm — ve içindeki tuzak
+
+İlk 16 dakikanın sonunda umut verici bir sonuç vardı: uç grup, 300 saniyede rastgele gruptan **+6 baz puan** öndeydi ve güven aralığı sıfırı dışlıyordu.
+
+Sonra seçilen coinlere baktık:
+
+<div class="tablo-kutu">
+
+| Sembol | Seçilme sayısı | Ne olduğu |
+|---|---|---|
+| CELOUSDT | 160 (%11,3) | — |
+| BNBUSD_261225 | 72 | vadeli teslim kontratı |
+| ALTUSDT | 52 | — |
+| WLDUSDC | 30 | USDC teminatlı |
+| TSLAUSDT | 24 | hisse endeks kontratı |
+| ETHUSDT_260925 | 22 | vadeli teslim |
+| ETHUSD_260925 | 22 | coin teminatlı vadeli |
+
+</div>
+
+<div class="bulgu">
+<span class="etiket">Bulgu</span>
+**Maksimum dengesizlik, bilgi değil likidite yokluğu buluyor.** Defteri ince olan bir kontratta tek bir 5.000 dolarlık emir, dengesizliği 0,99'a çıkarır. Seçilenlerin çoğu, çoğu botun zaten işlem yapmadığı enstrümanlardı.
+</div>
+
+Bu, kesitsel "en uç X'i bul" mantığının genel bir tuzağı. Bir büyüklüğün maksimumunu arıyorsanız, o büyüklüğün en gürültülü ölçüldüğü yeri bulursunuz.
+
+Evreni işlem yapılabilir 100 USDT sürekli kontratla sınırlayıp baştan başladık.
+
+## İkinci ölçüm — temiz evren
+
+<AralikGrafik
+  baslik="Uç dengesizlik ile rastgele kontrol arasındaki fark"
+  birim="bp"
+  esik={8}
+  esikEtiket="8 bp maliyet"
+  birincilAd="fark (uç − rastgele)"
+  altyazi="90 dakika, 5.290 olay, 100 likit USDT sürekli kontrat. Kârlı sayılması için noktanın kesikli çizginin sağında olması gerekirdi."
+  satirlar={[
+    { etiket: '60 saniye', deger: 0.16, alt: -1.07, ust: 1.39 },
+    { etiket: '300 saniye', deger: -2.08, alt: -4.82, ust: 0.66 },
+    { etiket: '900 saniye', deger: 0.12, alt: -4.59, ust: 4.83 },
+  ]}
+/>
+
+Örneklem büyüdükçe hata payı daraldı ve sayı sıfıra oturdu. 60 saniyelik farkın seyri:
+
+```
+-1,95  →  -1,41  →  -0,86  →  -0,40  →  +0,16
+```
+
+Beş ardışık okuma, hata payı ±2,66'dan ±1,23'e inerken. Gerçek değer sıfır.
+
+## Şiddete göre kırılım
+
+"Belki sadece en uç durumlarda çalışıyordur" itirazını da ölçtük:
+
+<Cubuk
+  baslik="Dengesizlik şiddetine göre 300 saniyelik getiri"
+  aAd="yön düzeltilmiş getiri"
+  birim="bp"
+  altyazi="Gerçek bir etki olsaydı şiddet arttıkça getiri de artardı. Tablo zıplıyor — gürültünün imzası."
+  satirlar={[
+    { etiket: '0,00–0,50', not: '2.762 olay', a: 0.85 },
+    { etiket: '0,50–0,80', not: '1.509 olay', a: 6.92 },
+    { etiket: '0,80–0,95', not: '1.599 olay', a: -0.51 },
+    { etiket: '0,95–1,00', not: '4.230 olay', a: 0.61 },
+  ]}
+/>
+
+Desen yok. Ortadaki dilim yüksek, en uç dilim düşük. Gerçek bir etki genelde monoton ilerler; zıplayan bir tablo gürültüdür.
+
+## Neden şaşırtıcı değil
+
+Emir akışının fiyatı hareket ettirdiği doğru ve iyi belgelenmiş. Aynı veri ailesinde taker alış oranını ölçtüğümüzde çok güçlü bir istatistik bulmuştuk: t = −11,9. Ama etkinin **büyüklüğü** komisyonun otuz üçte biriydi.
+
+Order book dengesizliği aynı bilginin daha ince ölçülmüş hali. Ölçüm kalitesi artıyor, etkinin büyüklüğü artmıyor.
+
+İkinci sorun **gecikme**. Defter sinyalleri saniyenin altında yaşıyor. Bir VPS Binance'e 50-150 milisaniye uzaklıkta; aynı merkeze yerleşmiş firmalar 1 milisaniyenin altında. Dengesizliği siz gördüğünüzde, o dengesizlik zaten alınmış oluyor.
+
+Üçüncüsü **spread**. Uç dengesizlikli coinlerin spread'i tanımı gereği geniş — komisyonun üstüne bir de onu ödersiniz.
+
+## Yan bulgu: spread'ler ne kadar dar
+
+Aynı 90 dakikada tüm evrenin spread'ini de kaydettik:
+
+<div class="tablo-kutu">
+
+| 24 saatlik hacim | Coin | Medyan spread |
+|---|---|---|
+| > 1.000 M$ | 3 | **0,05 bp** |
+| 300–1.000 M$ | 6 | 1,78 bp |
+| 100–300 M$ | 13 | 1,92 bp |
+| 30–100 M$ | 36 | 2,50 bp |
+| < 30 M$ | 42 | 3,09 bp |
+
+</div>
+
+BTC'de spread **0,02 baz puan.** Bu, "piyasa yapıcılığı yaparım, spread'i cebe atarım" fikrini de aynı ölçümle kapatıyor: maker komisyonu gidiş-dönüş 4 baz puan, en geniş dilimde bile spread 3,09. Kazanacağınız fark, ödeyeceğiniz ücretin altında.
+
+## Özet
+
+Anlık order book dengesizliği likit coinlerde yön tahmin etmiyor. Fark 0,16 baz puan, gereken 8. Sinyal gerçek olabilir ama perakende maliyet ve gecikmeyle alınabilir değil.
+
+Ve yolda çıkan asıl ders daha genel: **her kesitsel "en uç X" seçicisi, önce likidite ve evren filtresinden geçmelidir.** Aksi halde bulduğunuz şey piyasa değil, ölçüm gürültüsü olur.
