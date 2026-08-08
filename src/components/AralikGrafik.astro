@@ -1,0 +1,223 @@
+---
+/**
+ * Nokta + güven aralığı grafiği.
+ * Ölçüm sonuçlarının doğru görselleştirmesi budur: tek bir sayı değil,
+ * tahmin + belirsizlik. Sıfır çizgisi ve maliyet çizgisi referans olarak çizilir.
+ */
+export interface Satir {
+  etiket: string;
+  deger: number;
+  alt?: number;
+  ust?: number;
+  /** İkinci veri seti (dış örnek) aynı satırda soluk gösterilir. */
+  ikincil?: { deger: number; alt?: number; ust?: number };
+  not?: string;
+}
+
+interface Props {
+  satirlar: Satir[];
+  birim?: string;
+  /** Maliyet eşiği — bu çizginin sağında kalmak gerekir. */
+  esik?: number;
+  esikEtiket?: string;
+  baslik?: string;
+  altyazi?: string;
+  birincilAd?: string;
+  ikincilAd?: string;
+}
+
+const {
+  satirlar,
+  birim = 'bp',
+  esik,
+  esikEtiket,
+  baslik,
+  altyazi,
+  birincilAd,
+  ikincilAd,
+} = Astro.props;
+
+// Ölçek: tüm alt/üst sınırları ve eşiği kapsa
+const hepsi: number[] = [];
+for (const s of satirlar) {
+  hepsi.push(s.alt ?? s.deger, s.ust ?? s.deger, s.deger);
+  if (s.ikincil) hepsi.push(s.ikincil.alt ?? s.ikincil.deger, s.ikincil.ust ?? s.ikincil.deger, s.ikincil.deger);
+}
+hepsi.push(0);
+if (esik !== undefined) hepsi.push(esik);
+const enAz = Math.min(...hepsi);
+const enCok = Math.max(...hepsi);
+const pay = (enCok - enAz) * 0.12 || 1;
+const d0 = enAz - pay;
+const d1 = enCok + pay;
+
+const SOL = 128;
+const SAG = 24;
+const EN = 640;
+const SATIR_Y = 34;
+const UST = baslik ? 18 : 8;
+const cizimEn = EN - SOL - SAG;
+const BOY = UST + satirlar.length * SATIR_Y + 34;
+
+const x = (v: number) => SOL + ((v - d0) / (d1 - d0)) * cizimEn;
+const y = (i: number) => UST + i * SATIR_Y + SATIR_Y / 2;
+
+const bicim = (v: number) => (v > 0 ? '+' : '') + v.toFixed(v % 1 === 0 ? 0 : 2);
+const renk = (v: number, alt?: number) =>
+  alt !== undefined && esik !== undefined
+    ? alt > esik
+      ? 'var(--olumlu)'
+      : v < (esik ?? 0)
+        ? 'var(--olumsuz)'
+        : 'var(--notr)'
+    : v > 0
+      ? 'var(--olumlu)'
+      : 'var(--olumsuz)';
+---
+
+<figure class="grafik">
+  {baslik && <figcaption class="grafik-baslik">{baslik}</figcaption>}
+
+  <svg viewBox={`0 0 ${EN} ${BOY}`} role="img" aria-label={baslik ?? 'ölçüm grafiği'}>
+    <!-- sıfır çizgisi -->
+    <line x1={x(0)} x2={x(0)} y1={UST} y2={BOY - 30} stroke="var(--cizgi)" stroke-width="1" />
+    <text x={x(0)} y={BOY - 16} text-anchor="middle" class="eksen">0</text>
+
+    <!-- maliyet eşiği -->
+    {
+      esik !== undefined && (
+        <>
+          <line
+            x1={x(esik)}
+            x2={x(esik)}
+            y1={UST}
+            y2={BOY - 30}
+            stroke="var(--olumsuz)"
+            stroke-width="1.5"
+            stroke-dasharray="4 3"
+            opacity="0.65"
+          />
+          <text x={x(esik)} y={BOY - 16} text-anchor="middle" class="eksen esik-yazi">
+            {esikEtiket ?? `${esik} ${birim}`}
+          </text>
+        </>
+      )
+    }
+
+    {
+      satirlar.map((s, i) => {
+        const yy = y(i);
+        const ik = s.ikincil;
+        const ust = ik ? yy - 6 : yy;
+        return (
+          <>
+            <text x={SOL - 10} y={yy + 4} text-anchor="end" class="etiket">
+              {s.etiket}
+            </text>
+
+            {/* birincil: güven aralığı + nokta */}
+            {s.alt !== undefined && s.ust !== undefined && (
+              <line x1={x(s.alt)} x2={x(s.ust)} y1={ust} y2={ust} stroke={renk(s.deger, s.alt)} stroke-width="2" opacity="0.45" />
+            )}
+            {s.alt !== undefined && (
+              <line x1={x(s.alt)} x2={x(s.alt)} y1={ust - 4} y2={ust + 4} stroke={renk(s.deger, s.alt)} stroke-width="2" opacity="0.45" />
+            )}
+            {s.ust !== undefined && (
+              <line x1={x(s.ust)} x2={x(s.ust)} y1={ust - 4} y2={ust + 4} stroke={renk(s.deger, s.alt)} stroke-width="2" opacity="0.45" />
+            )}
+            <circle cx={x(s.deger)} cy={ust} r="4.5" fill={renk(s.deger, s.alt)} />
+
+            {/* ikincil (dış örnek) */}
+            {ik && (
+              <>
+                {ik.alt !== undefined && ik.ust !== undefined && (
+                  <line x1={x(ik.alt)} x2={x(ik.ust)} y1={yy + 8} y2={yy + 8} stroke="var(--metin-soluk)" stroke-width="2" opacity="0.3" />
+                )}
+                <circle cx={x(ik.deger)} cy={yy + 8} r="4" fill="none" stroke="var(--metin-soluk)" stroke-width="1.8" />
+              </>
+            )}
+          </>
+        );
+      })
+    }
+  </svg>
+
+  {
+    (birincilAd || altyazi) && (
+      <figcaption class="grafik-alt">
+        {birincilAd && (
+          <span class="gosterge">
+            <svg width="26" height="10" aria-hidden="true">
+              <circle cx="8" cy="5" r="4.5" fill="var(--metin-soluk)" />
+            </svg>
+            {birincilAd}
+          </span>
+        )}
+        {ikincilAd && (
+          <span class="gosterge">
+            <svg width="26" height="10" aria-hidden="true">
+              <circle cx="8" cy="5" r="4" fill="none" stroke="var(--metin-soluk)" stroke-width="1.8" />
+            </svg>
+            {ikincilAd}
+          </span>
+        )}
+        {altyazi && <span class="aciklama">{altyazi}</span>}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .grafik {
+    margin: 2rem 0;
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    padding: 1rem 1.1rem 0.85rem;
+    background: var(--zemin-kart);
+  }
+  .grafik svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .grafik-baslik {
+    font-size: 0.85rem;
+    font-weight: 640;
+    color: var(--metin);
+    margin: 0 0 0.7rem;
+    letter-spacing: -0.01em;
+  }
+  .grafik-alt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    align-items: center;
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--cizgi);
+    font-size: 0.78rem;
+    color: var(--metin-soluk);
+  }
+  .gosterge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+  .aciklama {
+    flex: 1 1 14rem;
+  }
+  text.etiket {
+    font-size: 12.5px;
+    fill: var(--metin);
+    font-family: var(--yazi);
+  }
+  text.eksen {
+    font-size: 11px;
+    fill: var(--metin-soluk);
+    font-family: var(--tek);
+  }
+  text.esik-yazi {
+    fill: var(--olumsuz);
+  }
+</style>

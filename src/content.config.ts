@@ -6,7 +6,7 @@ import { glob } from 'astro/loaders';
  * id örneği:     tr/smc-olcum   →   /tr/smc-olcum
  */
 const yazilar = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/yazilar' }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/yazilar' }),
   schema: z.object({
     baslik: z.string(),
     ozet: z.string(),

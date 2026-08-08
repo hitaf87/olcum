@@ -1,0 +1,182 @@
+---
+/**
+ * Karşılaştırmalı sütun grafiği — sinyal vs eşlenmiş kontrol.
+ * Kontrolü yan yana göstermek, "%86 doldu" gibi tek başına anlamsız
+ * sayıların yanıltmasını engeller.
+ */
+export interface Kume {
+  etiket: string;
+  deger: number;
+  kontrol?: number;
+  not?: string;
+}
+
+interface Props {
+  kumeler: Kume[];
+  birim?: string;
+  baslik?: string;
+  degerAd?: string;
+  kontrolAd?: string;
+  altyazi?: string;
+  enCok?: number;
+}
+
+const {
+  kumeler,
+  birim = '%',
+  baslik,
+  degerAd = 'sinyal',
+  kontrolAd = 'kontrol',
+  altyazi,
+  enCok,
+} = Astro.props;
+
+const tavan = enCok ?? Math.max(...kumeler.flatMap((k) => [k.deger, k.kontrol ?? 0])) * 1.15;
+const kontrolVar = kumeler.some((k) => k.kontrol !== undefined);
+---
+
+<figure class="sutun">
+  {baslik && <figcaption class="sutun-baslik">{baslik}</figcaption>}
+
+  <div class="gruplar">
+    {
+      kumeler.map((k) => (
+        <div class="grup">
+          <div class="cubuklar">
+            <div class="cubuk-sar">
+              <span class="deger">
+                {k.deger.toFixed(1)}
+                {birim}
+              </span>
+              <div class="cubuk dolu" style={`height:${(k.deger / tavan) * 100}%`} />
+            </div>
+            {k.kontrol !== undefined && (
+              <div class="cubuk-sar">
+                <span class="deger sonuk">
+                  {k.kontrol.toFixed(1)}
+                  {birim}
+                </span>
+                <div class="cubuk bos" style={`height:${(k.kontrol / tavan) * 100}%`} />
+              </div>
+            )}
+          </div>
+          <div class="grup-etiket">{k.etiket}</div>
+          {k.not && <div class="grup-not">{k.not}</div>}
+        </div>
+      ))
+    }
+  </div>
+
+  <figcaption class="sutun-alt">
+    <span class="gosterge"><i class="ornek dolu"></i>{degerAd}</span>
+    {kontrolVar && <span class="gosterge"><i class="ornek bos"></i>{kontrolAd}</span>}
+    {altyazi && <span class="aciklama">{altyazi}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .sutun {
+    margin: 2rem 0;
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    padding: 1rem 1.1rem 0.85rem;
+    background: var(--zemin-kart);
+  }
+  .sutun-baslik {
+    font-size: 0.85rem;
+    font-weight: 640;
+    margin: 0 0 1rem;
+    letter-spacing: -0.01em;
+  }
+  .gruplar {
+    display: flex;
+    gap: 1.6rem;
+    align-items: flex-end;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+  }
+  .grup {
+    flex: 1 1 0;
+    min-width: 7rem;
+  }
+  .cubuklar {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+    height: 150px;
+  }
+  .cubuk-sar {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    position: relative;
+  }
+  .cubuk {
+    border-radius: 4px 4px 0 0;
+    min-height: 2px;
+  }
+  .cubuk.dolu {
+    background: var(--vurgu);
+  }
+  .cubuk.bos {
+    background: var(--cizgi);
+  }
+  .deger {
+    font-family: var(--tek);
+    font-size: 0.76rem;
+    text-align: center;
+    margin-bottom: 0.25rem;
+    color: var(--metin);
+    font-weight: 600;
+  }
+  .deger.sonuk {
+    color: var(--metin-soluk);
+    font-weight: 400;
+  }
+  .grup-etiket {
+    margin-top: 0.55rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--cizgi);
+    font-size: 0.83rem;
+    line-height: 1.35;
+  }
+  .grup-not {
+    font-size: 0.74rem;
+    color: var(--metin-soluk);
+    font-family: var(--tek);
+    margin-top: 0.15rem;
+  }
+  .sutun-alt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    align-items: center;
+    margin-top: 0.85rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--cizgi);
+    font-size: 0.78rem;
+    color: var(--metin-soluk);
+  }
+  .gosterge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  i.ornek {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  i.ornek.dolu {
+    background: var(--vurgu);
+  }
+  i.ornek.bos {
+    background: var(--cizgi);
+  }
+  .aciklama {
+    flex: 1 1 14rem;
+  }
+</style>

@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
 
 /** Okuma süresi için kaba kelime sayımı — frontmatter'a `kelime` olarak eklenir. */
 function kelimeSay() {
@@ -10,6 +11,7 @@ function kelimeSay() {
 }
 
 export default defineConfig({
+  integrations: [mdx()],
   site: 'https://example.com', // alan adı alınınca değiştir
   markdown: {
     remarkPlugins: [kelimeSay],

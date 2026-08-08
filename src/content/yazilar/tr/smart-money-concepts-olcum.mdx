@@ -1,0 +1,166 @@
+---
+baslik: "Smart Money Concepts'i 101 coinde ölçtük: order block'ta alım yapmak zarar"
+ozet: "TradingView'ın en popüler göstergelerinden biri. Üç mekanik iddiasını 2,1 milyon mumda test ettik. Biri doğru çıktı, biri sıfır, biri ters yönde anlamlı."
+tarih: 2026-08-08
+veri: "101 coin · 1 yıl · 15dk"
+kapsam: "Örneklem dışı doğrulamalı"
+sonuc: "3 iddiadan 1'i doğru"
+---
+
+import Karar from '../../../components/Karar.astro';
+import Sutun from '../../../components/Sutun.astro';
+import AralikGrafik from '../../../components/AralikGrafik.astro';
+
+Smart Money Concepts (SMC), TradingView'da bir dönem **1 numaraya çıkmış** bir gösterge ailesi. İddiası şu: kurumsal oyuncular fiyatı belirli bölgelerden yönetir, bu bölgeler grafikte iz bırakır, siz de o izleri okuyup onlarla aynı yöne geçersiniz.
+
+Çerçevenin çoğu parçası **öznel** — hangi mumun order block sayıldığı, hangi yapının "kırıldığı", bir boşluğun "yeterince büyük" olup olmadığı yorum gerektiriyor. Bu da onu test edilemez kılıyor: işlem tuttuysa yapıyı doğru okumuşsunuzdur, tutmadıysa geçersiz bir bölgeye girmişsinizdir.
+
+Ama iki parçası **tam mekanik** ve öznellik olmadan kodlanabiliyor. Onları ölçtük.
+
+<Karar
+  baslik="Üç iddia, üç sonuç"
+  maddeler={[
+    {
+      iddia: 'Fair Value Gap’ler doldurulur',
+      durum: 'dogru',
+      ozet: 'Gerçek FVG seviyeleri %86,1 oranında ziyaret ediliyor; aynı uzaklıktaki rastgele seviye %78,4. Fark iki veri setinde de aynı yönde.',
+    },
+    {
+      iddia: 'FVG’ye dönüşte pozisyon aç',
+      durum: 'sifir',
+      ozet: 'En iyi ufukta komisyon sonrası +0,84 baz puan. 87 dolarlık pozisyonda işlem başına 0,0007 dolar — gerçek ama kullanılamaz.',
+    },
+    {
+      iddia: 'Order block’tan tepki gelir',
+      durum: 'ters',
+      ozet: 'Her iki veri setinde de anlamlı negatif. Order block’a dönüşte alım yapmak, komisyondan önce bile rastgele bir bardan 6-8 baz puan geride.',
+    },
+  ]}
+/>
+
+## Nasıl test ettik
+
+Bu bölüm sıkıcı ama sonucun tamamı buna bağlı.
+
+**İki ayrı veri seti.** Eşikleri 30 coinde seçtik, sonra kuralı **değiştirmeden** hiç bakmadığımız 71 yeni coinde çalıştırdık. Bir kural yalnızca ikinci sette de ayakta kalırsa gerçek sayılır.
+
+**Eşlenmiş kontrol.** "FVG'lerin %86'sı doldurulur" cümlesi tek başına hiçbir şey söylemez — günde %2-5 oynayan bir piyasada, 43 baz puan aşağıdaki *herhangi* bir seviye zaten dokunulur. Her gerçek FVG için, aynı coinde rastgele bir bara aynı boyda **sahte** bir boşluk yerleştirip onun doldurulma oranını da ölçtük.
+
+**Gün-blok güven aralıkları.** Aynı gün onlarca coin birlikte sinyal veriyor; bunlar bağımsız gözlem değil, tek bir bahis. İşlemleri bağımsız sayan standart hata gerçeğin 3-4 katı dar çıkıyor.
+
+**Maliyet baştan düşüldü.** Binance vadeli işlemlerde taker komisyonu %0,05, gidiş-dönüş **10 baz puan**. TradingView'ın varsayılan komisyonu sıfırdır.
+
+---
+
+## İddia 1: "Fair Value Gap'ler doldurulur"
+
+Fair Value Gap üç mumluk bir desen: 1. mumun yükseği 3. mumun alçağının altında kalırsa aradaki boşluk "adil işlem görmemiş" sayılır ve fiyatın geri dönüp doldurması beklenir.
+
+<Sutun
+  baslik="FVG alt kenarına dönüş oranı — 24 saat içinde"
+  degerAd="gerçek FVG"
+  kontrolAd="eşlenmiş sahte seviye"
+  altyazi="Sahte kontrol: aynı coinde rastgele bir bara, aynı boyda ve aynı göreli uzaklıkta yerleştirilmiş boşluk."
+  enCok={100}
+  kumeler={[
+    { etiket: 'İç örnek', deger: 84.9, kontrol: 74.3, not: '39.911 olay' },
+    { etiket: 'Dış örnek', deger: 86.1, kontrol: 78.4, not: '108.551 olay' },
+  ]}
+/>
+
+Fark iç örnekte **+10,6 puan**, dış örnekte **+7,7 puan**. İki veri setinde de aynı yönde, medyan dolum süresi 5 bar.
+
+<div class="bulgu">
+<span class="etiket">Bulgu</span>
+FVG seviyeleri, aynı uzaklıktaki rastgele seviyelerden daha çok ziyaret ediliyor. **Bu iddia ayakta.**
+</div>
+
+Sebebi muhtemelen "kurumlar boşluğu doldurmaya geliyor" değil: FVG hızlı bir hareketten sonra oluşur, hızlı hareket oynaklık kümelenmesi getirir, oynaklık yüksekken fiyat daha geniş bir aralığı tarar.
+
+---
+
+## İddia 2: "FVG'ye dönüşte gir"
+
+Standart SMC girişi: fiyat boşluğa geri döndüğünde trend yönünde pozisyon aç.
+
+<AralikGrafik
+  baslik="FVG retest girişi — kontrole göre fark, dış örnek (71 coin)"
+  birim="bp"
+  esik={10}
+  esikEtiket="10 bp maliyet"
+  birincilAd="fark (kontrole göre)"
+  altyazi="Kârlı sayılması için hem noktanın hem güven aralığının alt ucunun kesikli çizginin sağında olması gerekir."
+  satirlar={[
+    { etiket: '2 saat', deger: 4.37, alt: 0.18, ust: 8.49 },
+    { etiket: '6 saat', deger: 10.84, alt: 0.69, ust: 20.09 },
+    { etiket: '24 saat', deger: 5.48, alt: -26.72, ust: 34.15 },
+  ]}
+/>
+
+6 saatlik ufukta güven aralığı sıfırı dışlıyor ve komisyon sonrası net **+0,84 baz puan**. Teknik olarak pozitif.
+
+Pratikte: 87 dolarlık bir pozisyonda **işlem başına 0,0007 dolar.** Yüz işlemde 7 sent. Gerçek bir etki, ama kullanılabilir değil — ve güven aralığının alt ucu maliyet çizgisinin çok altında.
+
+---
+
+## İddia 3: "Order block'tan tepki gelir"
+
+Order block, yapıyı kıran sert hareketten önceki son ters renkli mum. İddia: kurumlar pozisyonu orada topladı, fiyat oraya dönerse yine alırlar.
+
+<AralikGrafik
+  baslik="Order block retest — kontrole göre fark"
+  birim="bp"
+  birincilAd="iç örnek (30 coin)"
+  ikincilAd="dış örnek (71 coin)"
+  altyazi="Sıfırın solunda kalmak, komisyondan önce bile rastgele bir bardan geride olmak demek."
+  satirlar={[
+    {
+      etiket: '2 saat',
+      deger: -7.75, alt: -12.43, ust: -2.99,
+      ikincil: { deger: -6.5, alt: -10.56, ust: -2.68 },
+    },
+    {
+      etiket: '6 saat',
+      deger: -10.17, alt: -21.03, ust: 0.25,
+      ikincil: { deger: -0.47, alt: -9.85, ust: 9.06 },
+    },
+    {
+      etiket: '24 saat',
+      deger: -15.94,
+      ikincil: { deger: -5.27, alt: -36.93, ust: 23.76 },
+    },
+  ]}
+/>
+
+<div class="bulgu">
+<span class="etiket">Bulgu</span>
+Order block'a dönüşte alım yapmak **her iki veri setinde de anlamlı şekilde negatif.** 2 saatlik ufukta güven aralığı sıfırın yanlış tarafında — komisyondan önce, sadece ham fiyat hareketiyle.
+</div>
+
+Sebebi mantıklı. Order block retest'i şu demek: fiyat bir swing tepesini kırdı, sonra geri düştü. Yani **kırılım tutmadı.** SMC bunu "kurumlar pozisyon topluyor" diye okuyor; veri "başarısız kırılım, zayıflık var" diyor.
+
+---
+
+## Bağımsız doğrulama
+
+Bu sonuçlar tek başımıza bulduğumuz bir şey değil. [IndicatorEdge](https://indicatoredge.io/smart-money-research) aynı soruyu döviz piyasasında sormuş:
+
+> 2.553.973 adet 1 dakikalık EURUSD barı (2019–2025), 54 farklı mekanik SMC kural varyantı. En iyi kazanma oranı %56,3. **Maliyet sonrası kârlı olan: 54'ün 0'ı.** Kâr faktörü aralığı 0,42–0,89.
+
+34 kaynağı taramışlar; hiçbiri SMC'yi kârlı bir sistem olarak doğrulamıyor. Ama bazı olguların gerçek olduğunu teslim ediyorlar — stop emirleri belirgin seviyelerde gerçekten kümeleniyor, fiyat onları gerçekten süpürüyor.
+
+Bizim sonucumuz aynı yere düşüyor: **desenler gerçek, üzerine kurulan mekanik kural kâr üretmiyor.**
+
+---
+
+## Ne işe yarıyor
+
+**Order block'ta alım yapmayın.** İstatistiksel olarak güç değil, zayıflık işareti. İki veri setinde de doğrulandı.
+
+**FVG kenarları hedef yerleştirmede kullanılabilir.** Yakındaki bir FVG kenarı rastgele bir seviyeden yaklaşık %8 daha ulaşılabilir. Yeni işlem açtırmaz, ama mevcut bir pozisyonun hedefini koyarken anlamlı.
+
+## Neden bu kadar popüler
+
+SMC'nin gücü doğruluğunda değil, **yanlışlanamaz** olmasında. Her kavramında öznel bir bileşen var. İşlem tuttuysa yapıyı doğru okudunuz; tutmadıysa order block geçersizdi. Kural sabit olmadığı için test edilemiyor — ve test edilemeyen bir şey asla çürütülemez.
+
+Burada tam tersini yapıyoruz: kuralı önceden yazıp, eşiği bir veri setinde seçip, **başka bir veri setinde** doğruluyoruz. Bu testte üç iddiadan biri ayakta kaldı, biri sıfır çıktı, biri ters yönde doğrulandı.

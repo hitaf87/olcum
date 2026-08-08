@@ -1,0 +1,134 @@
+---
+/**
+ * Yazının başındaki karar özeti — okuyucu 10 saniyede sonucu görsün.
+ * durum: 'dogru' | 'sifir' | 'ters'
+ */
+export interface Madde {
+  iddia: string;
+  durum: 'dogru' | 'sifir' | 'ters';
+  ozet: string;
+}
+
+interface Props {
+  maddeler: Madde[];
+  baslik?: string;
+}
+
+const { maddeler, baslik } = Astro.props;
+
+const etiket: Record<Madde['durum'], string> = {
+  dogru: 'Doğru',
+  sifir: 'Sıfır',
+  ters: 'Ters',
+};
+---
+
+<section class="karar" aria-label={baslik ?? 'Sonuç özeti'}>
+  {baslik && <h2 class="karar-baslik">{baslik}</h2>}
+  <ol class="karar-liste">
+    {
+      maddeler.map((m, i) => (
+        <li class={`karar-madde ${m.durum}`}>
+          <span class="no">{i + 1}</span>
+          <div class="govde">
+            <div class="ust">
+              <span class="iddia">{m.iddia}</span>
+              <span class="rozet">{etiket[m.durum]}</span>
+            </div>
+            <p class="ozet">{m.ozet}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .karar {
+    margin: 2rem 0 2.4rem;
+  }
+  .karar-baslik {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--metin-soluk);
+    margin: 0 0 0.7rem;
+    font-weight: 600;
+  }
+  .karar-liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .karar-madde {
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--cizgi);
+    border-left-width: 3px;
+    border-radius: 0 8px 8px 0;
+    background: var(--zemin-kart);
+  }
+  .karar-madde.dogru {
+    border-left-color: var(--olumlu);
+  }
+  .karar-madde.sifir {
+    border-left-color: var(--notr);
+  }
+  .karar-madde.ters {
+    border-left-color: var(--olumsuz);
+  }
+  .no {
+    font-family: var(--tek);
+    font-size: 0.8rem;
+    color: var(--metin-soluk);
+    padding-top: 0.15rem;
+    flex: 0 0 auto;
+  }
+  .govde {
+    flex: 1;
+    min-width: 0;
+  }
+  .ust {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .iddia {
+    font-weight: 620;
+    font-size: 0.99rem;
+    letter-spacing: -0.01em;
+  }
+  .rozet {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-weight: 700;
+    padding: 0.14rem 0.5rem;
+    border-radius: 20px;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .dogru .rozet {
+    color: var(--olumlu);
+    background: color-mix(in srgb, var(--olumlu) 13%, transparent);
+  }
+  .sifir .rozet {
+    color: var(--notr);
+    background: color-mix(in srgb, var(--notr) 13%, transparent);
+  }
+  .ters .rozet {
+    color: var(--olumsuz);
+    background: color-mix(in srgb, var(--olumsuz) 13%, transparent);
+  }
+  .ozet {
+    margin: 0.3rem 0 0;
+    font-size: 0.91rem;
+    color: var(--metin-soluk);
+    line-height: 1.55;
+  }
+</style>
