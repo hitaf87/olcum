@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { t, yol, diller, type Dil } from '../i18n/ui';
+import { t, yol, type Dil } from '../i18n/ui';
 
 interface Props {
   dil: Dil;
@@ -8,13 +8,32 @@ interface Props {
   aciklama?: string;
   /** Diğer dildeki karşılığı varsa dil değiştirici oraya gider. */
   digerYol?: string;
+  /** Yazı sayfalarında yapılandırılmış veri için. */
+  makale?: { yayin: Date; ozet: string; baslik: string };
 }
 
-const { dil, baslik, aciklama, digerYol } = Astro.props;
+const { dil, baslik, aciklama, digerYol, makale } = Astro.props;
 const c = t(dil);
 const digerDil: Dil = dil === 'tr' ? 'en' : 'tr';
 const digerHedef = digerYol ?? yol(digerDil);
 const aciklamaSon = aciklama ?? c('site.aciklama');
+
+const kanonik = new URL(Astro.url.pathname, Astro.site).href;
+const digerTam = new URL(digerHedef, Astro.site).href;
+const beslemeYolu = yol(dil, 'rss.xml').replace(/\/$/, '');
+
+const yapilandirilmis = makale
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: makale.baslik,
+      description: makale.ozet,
+      datePublished: makale.yayin.toISOString(),
+      inLanguage: dil === 'tr' ? 'tr-TR' : 'en',
+      publisher: { '@type': 'Organization', name: c('site.ad') },
+      mainEntityOfPage: kanonik,
+    }
+  : null;
 ---
 
 <!doctype html>
@@ -24,15 +43,26 @@ const aciklamaSon = aciklama ?? c('site.aciklama');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{baslik}</title>
     <meta name="description" content={aciklamaSon} />
+    <link rel="canonical" href={kanonik} />
+
     <meta property="og:title" content={baslik} />
     <meta property="og:description" content={aciklamaSon} />
-    <meta property="og:type" content="website" />
-    <link rel="alternate" hreflang={digerDil} href={digerHedef} />
-    <link rel="alternate" hreflang={dil} href={Astro.url.pathname} />
+    <meta property="og:type" content={makale ? 'article' : 'website'} />
+    <meta property="og:url" content={kanonik} />
+    <meta property="og:locale" content={dil === 'tr' ? 'tr_TR' : 'en_US'} />
+    <meta property="og:site_name" content={c('site.ad')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={baslik} />
+    <meta name="twitter:description" content={aciklamaSon} />
+
+    <link rel="alternate" hreflang={digerDil} href={digerTam} />
+    <link rel="alternate" hreflang={dil} href={kanonik} />
+    <link rel="alternate" type="application/rss+xml" title={c('site.ad')} href={beslemeYolu} />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%93%8F%3C/text%3E%3C/svg%3E"
     />
+    {yapilandirilmis && <script type="application/ld+json" set:html={JSON.stringify(yapilandirilmis)} />}
   </head>
   <body>
     <header class="ustbar">
@@ -41,6 +71,7 @@ const aciklamaSon = aciklama ?? c('site.aciklama');
         <nav>
           <a href={yol(dil)}>{c('nav.yazilar')}</a>
           <a href={yol(dil, 'yontem')}>{c('nav.yontem')}</a>
+          <a href={yol(dil, 'hakkinda')}>{c('nav.hakkinda')}</a>
           <a href={digerHedef}>{c('dil.gec')}</a>
         </nav>
       </div>
@@ -60,6 +91,7 @@ const aciklamaSon = aciklama ?? c('site.aciklama');
     <footer>
       <div class="kabuk satir">
         <span>{c('site.ad')} — {c('site.slogan')}</span>
+        <a href={beslemeYolu}>RSS</a>
         <span style="margin-left:auto">{c('altbilgi.hak')}</span>
       </div>
     </footer>

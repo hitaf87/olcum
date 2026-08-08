@@ -1,0 +1,118 @@
+---
+import Base from '../../layouts/Base.astro';
+import { t, yol, diller, type Dil } from '../../i18n/ui';
+
+export async function getStaticPaths() {
+  return Object.keys(diller).map((dil) => ({ params: { dil } }));
+}
+
+const dil = Astro.params.dil as Dil;
+const c = t(dil);
+
+const tr = {
+  baslik: 'Hakkında',
+  giris:
+    'Bu site tek bir soruyu cevaplamak için var: popüler borsa göstergeleri gerçekten çalışıyor mu? Cevap iddia ile değil, ölçümle veriliyor.',
+  bolumler: [
+    {
+      b: 'Neden başladı',
+      p: [
+        'Bu ölçümler bir strateji arayışından çıktı. Gerçek parayla çalışan bir kripto botu, aylar boyunca zarar etti — ve zararın önemli bir kısmı komisyondu. Sorun kötü şansta değil, hiç sorgulanmamış varsayımlardaydı.',
+        'Bunun üzerine 25 gösterge ailesi, 545 kural varyantı sistematik olarak test edildi. Sonuçlar burada, kazananıyla kaybedeniyle yayınlanıyor.',
+      ],
+    },
+    {
+      b: 'Neyi farklı yapıyoruz',
+      p: [
+        'Çoğu gösterge tanıtımı üç şeyi atlar: işlem maliyetini, eşiğin nasıl seçildiğini, ve sonucun başka veride tekrarlanıp tekrarlanmadığını. Burada üçü de zorunlu.',
+        'Eşikler 30 coinlik bir sette seçilir, kural değiştirilmeden 71 farklı coinde çalıştırılır. Komisyon ölçümün önüne konur, sonrasına değil. Güven aralıkları gün bloklarıyla hesaplanır, çünkü aynı gün sinyal veren coinler bağımsız gözlem değildir.',
+      ],
+    },
+    {
+      b: 'Yanıldığımızda ne oluyor',
+      p: [
+        'Yazılıyor. Bu sitede birden fazla yazı, önce umut veren sonra çöken bulguları anlatıyor — çünkü asıl öğretici olan kısım orası.',
+        'Bir ölçüm hatalı çıkarsa düzeltilir ve düzeltme görünür kalır. Sessizce silinmez.',
+      ],
+    },
+    {
+      b: 'Ne satmıyoruz',
+      p: [
+        'Sinyal, kurs, sinyal grubu, yönetilen hesap yok. Alım-satım tavsiyesi verilmiyor — hem yasal olarak (SPK mevzuatı) hem de ölçümlerimiz böyle bir tavsiyeyi desteklemediği için.',
+        'Yayınlanan şey yöntem ve sonuçtur. Ne yapacağınıza siz karar verirsiniz.',
+      ],
+    },
+    {
+      b: 'İletişim ve düzeltme',
+      p: [
+        'Bir hesaplamada hata gördüğünüzü düşünüyorsanız veya ölçülmesini istediğiniz bir gösterge varsa yazın. Ham veri Binance genel API’sinden alınıyor; ölçüm betikleri talep üzerine paylaşılıyor.',
+      ],
+    },
+  ],
+};
+
+const en = {
+  baslik: 'About',
+  giris:
+    'This site exists to answer one question: do popular trading indicators actually work? The answer comes from measurement, not claims.',
+  bolumler: [
+    {
+      b: 'How it started',
+      p: [
+        'These measurements came out of a search for a working strategy. A crypto bot running real money lost steadily for months — and a large share of the loss was trading fees. The problem was not bad luck; it was unexamined assumptions.',
+        'That led to a systematic test of 25 indicator families and 545 rule variants. The results are published here, wins and losses alike.',
+      ],
+    },
+    {
+      b: 'What is different here',
+      p: [
+        'Most indicator marketing skips three things: trading costs, how the thresholds were chosen, and whether the result repeats on different data. All three are mandatory here.',
+        'Thresholds are selected on a 30-coin set, then the rule runs unchanged on 71 different coins. Costs sit in front of the measured edge, not after it. Confidence intervals use day blocks, because coins firing on the same day are not independent observations.',
+      ],
+    },
+    {
+      b: 'What happens when we are wrong',
+      p: [
+        'It gets written down. Several studies here describe findings that looked promising and then collapsed — that is the instructive part.',
+        'If a measurement turns out to be flawed, it is corrected and the correction stays visible. Nothing is quietly deleted.',
+      ],
+    },
+    {
+      b: 'What we do not sell',
+      p: [
+        'No signals, no courses, no signal groups, no managed accounts. No buy or sell recommendations are given — both for regulatory reasons and because our own measurements do not support such advice.',
+        'What is published is method and result. What you do with it is your decision.',
+      ],
+    },
+    {
+      b: 'Contact and corrections',
+      p: [
+        'If you think a calculation is wrong, or there is an indicator you want measured, get in touch. Raw data comes from the public Binance API; measurement scripts are shared on request.',
+      ],
+    },
+  ],
+};
+
+const s = dil === 'tr' ? tr : en;
+---
+
+<Base dil={dil} baslik={`${s.baslik} — ${c('site.ad')}`} aciklama={s.giris}>
+  <article class="dar" style="padding-block: 2.8rem 1rem">
+    <h1>{s.baslik}</h1>
+    <p class="girizgah">{s.giris}</p>
+
+    {
+      s.bolumler.map((b) => (
+        <section>
+          <h2>{b.b}</h2>
+          {b.p.map((x) => (
+            <p>{x}</p>
+          ))}
+        </section>
+      ))
+    }
+
+    <hr />
+    <p><a href={yol(dil, 'yontem')}>{c('nav.yontem')} →</a></p>
+  </article>
+</Base>

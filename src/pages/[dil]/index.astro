@@ -13,33 +13,78 @@ const c = t(dil);
 const hepsi = await getCollection('yazilar', ({ id, data }) => id.startsWith(`${dil}/`) && !data.taslak);
 hepsi.sort((a, b) => b.data.tarih.valueOf() - a.data.tarih.valueOf());
 
+// Omurga yazı öne çıkarılır; kalanlar listede.
+const omurgaSlug = dil === 'tr' ? 'neden-hicbiri-kazanmiyor' : 'why-nothing-wins';
+const omurga = hepsi.find((y) => y.id.endsWith(`/${omurgaSlug}`));
+const kalan = hepsi.filter((y) => y !== omurga);
+
 const bicimle = (d: Date) =>
-  d.toLocaleDateString(dil === 'tr' ? 'tr-TR' : 'en-GB', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
+  d.toLocaleDateString(dil === 'tr' ? 'tr-TR' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+
+const sayilar =
+  dil === 'tr'
+    ? [
+        { s: '545', a: 'kural varyantı' },
+        { s: '101', a: 'coin' },
+        { s: '25', a: 'gösterge ailesi' },
+        { s: '0', a: 'maliyeti aşan' },
+      ]
+    : [
+        { s: '545', a: 'rule variants' },
+        { s: '101', a: 'coins' },
+        { s: '25', a: 'indicator families' },
+        { s: '0', a: 'beat costs' },
+      ];
 ---
 
 <Base dil={dil} baslik={`${c('site.ad')} — ${c('site.slogan')}`}>
-  <section class="dar" style="padding-block: 3.2rem 1rem">
+  <section class="dar" style="padding-block: 3.2rem 0.5rem">
     <p class="ust-metin">{c('site.slogan')}</p>
     <h1>{c('ana.baslik')}</h1>
     <p class="girizgah">{c('ana.giris')}</p>
   </section>
 
-  <section class="dar" style="padding-block: 1.5rem">
-    <p class="ust-metin" style="margin-bottom:0.4rem">{c('ana.sonYazilar')}</p>
-    {hepsi.length === 0 && <p class="notr">—</p>}
+  <section class="dar">
+    <div class="sayac">
+      {
+        sayilar.map((x) => (
+          <div>
+            <span class="s">{x.s}</span>
+            <span class="a">{x.a}</span>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    omurga && (
+      <section class="dar" style="padding-block: 1.2rem">
+        <a class="one-cikan" href={yaziYolu(omurga.id)}>
+          <span class="rozet">{dil === 'tr' ? 'Toplu sonuç' : 'Overview'}</span>
+          <h2>{omurga.data.baslik}</h2>
+          <p>{omurga.data.ozet}</p>
+          <span class="satir">
+            {bicimle(omurga.data.tarih)} · {omurga.data.veri}
+          </span>
+        </a>
+      </section>
+    )
+  }
+
+  <section class="dar" style="padding-block: 1.2rem">
+    <p class="ust-metin" style="margin-bottom:0.2rem">{c('ana.sonYazilar')}</p>
+    {kalan.length === 0 && <p class="notr">—</p>}
     <ul class="liste">
       {
-        hepsi.map((y) => (
+        kalan.map((y) => (
           <li>
             <a href={yaziYolu(y.id)}>
               <div class="satir">
                 <span>{bicimle(y.data.tarih)}</span>
                 <span>·</span>
-                <span>{y.data.kapsam}</span>
+                <span>{y.data.veri}</span>
+                <span class="sonuc-etiket">{y.data.sonuc}</span>
               </div>
               <h2>{y.data.baslik}</h2>
               <p>{y.data.ozet}</p>
@@ -50,3 +95,75 @@ const bicimle = (d: Date) =>
     </ul>
   </section>
 </Base>
+
+<style>
+  .sayac {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: 1px;
+    background: var(--cizgi);
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 1.4rem 0 0.5rem;
+  }
+  .sayac > div {
+    background: var(--zemin-kart);
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .sayac .s {
+    font-family: var(--tek);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .sayac .a {
+    font-size: 0.76rem;
+    color: var(--metin-soluk);
+  }
+
+  .one-cikan {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid var(--cizgi);
+    border-left: 3px solid var(--vurgu);
+    border-radius: 0 10px 10px 0;
+    background: var(--zemin-kart);
+    padding: 1.3rem 1.4rem;
+  }
+  .one-cikan:hover {
+    background: var(--zemin-vurgu);
+  }
+  .one-cikan .rozet {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    font-weight: 700;
+    color: var(--vurgu);
+  }
+  .one-cikan h2 {
+    margin: 0.45rem 0 0.5rem;
+    font-size: 1.35rem;
+  }
+  .one-cikan p {
+    margin: 0 0 0.7rem;
+    color: var(--metin-soluk);
+    font-size: 0.97rem;
+  }
+  .one-cikan .satir {
+    font-size: 0.78rem;
+    color: var(--metin-soluk);
+    font-family: var(--tek);
+  }
+
+  .sonuc-etiket {
+    margin-left: auto;
+    font-family: var(--tek);
+    color: var(--vurgu);
+  }
+</style>

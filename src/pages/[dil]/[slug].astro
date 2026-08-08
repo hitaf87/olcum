@@ -24,7 +24,8 @@ const bicimle = (d: Date) =>
   d.toLocaleDateString(dil === 'tr' ? 'tr-TR' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
 
-<Base dil={dil} baslik={`${yazi.data.baslik} — ${c('site.ad')}`} aciklama={yazi.data.ozet} digerYol={digerYol}>
+<Base dil={dil} baslik={`${yazi.data.baslik} — ${c('site.ad')}`} aciklama={yazi.data.ozet} digerYol={digerYol}
+  makale={{ yayin: yazi.data.tarih, ozet: yazi.data.ozet, baslik: yazi.data.baslik }}>
   <article class="dar" style="padding-block: 2.6rem 1rem">
     <div class="satir" style="display:flex;gap:0.7rem;font-size:0.8rem;color:var(--metin-soluk)">
       <span>{bicimle(yazi.data.tarih)}</span>
