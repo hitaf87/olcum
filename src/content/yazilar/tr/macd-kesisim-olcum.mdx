@@ -1,0 +1,118 @@
+---
+baslik: "MACD kesişimi 191.000 olayda ölçüldü: sinyal ters çalışıyor"
+ozet: "Standart MACD(12,26,9) kesişimini 71 coinde test ettik. Sonuç sıfır değil — güven aralığı sıfırın yanlış tarafında. Yukarı kesişimden sonra fiyat, aşağı kesişimden sonrakinden daha kötü gidiyor."
+tarih: 2026-08-08
+veri: "101 coin · 1 yıl · 15dk"
+kapsam: "Örneklem dışı doğrulamalı"
+sonuc: "Anlamlı negatif"
+---
+
+import Karar from '../../../components/Karar.astro';
+import AralikGrafik from '../../../components/AralikGrafik.astro';
+
+MACD, teknik analizin en yaygın öğretilen göstergelerinden biri: iki üssel hareketli ortalamanın farkı, üstüne bir sinyal çizgisi. Klasik kullanımı histogramın sıfırı kesmesi — yukarı keserse al, aşağı keserse sat.
+
+Ölçtük. Ve beklediğimiz "işe yaramıyor" sonucu çıkmadı; **bundan daha keskin bir şey** çıktı.
+
+<Karar
+  baslik="Sonuç"
+  maddeler={[
+    {
+      iddia: 'MACD kesişimi yön verir',
+      durum: 'ters',
+      ozet: '191.711 kesişim olayı, dış örnek. Uzun-kısa farkı −0,050% ve %95 güven aralığı [−0,083, −0,019] — sıfırın yanlış tarafında. Komisyondan önce.',
+    },
+    {
+      iddia: 'Daha uzun ölçekte çalışır',
+      durum: 'ters',
+      ozet: 'Ölçek 4, 12 ve 32 katına çıkarıldı. Dört kesişim ölçeğinin dördü de negatif. En uzun ölçekte −0,735%.',
+    },
+    {
+      iddia: 'Histogramın işareti (durum) daha güvenilirdir',
+      durum: 'sifir',
+      ozet: 'İç örnekte 3,2 günlük ölçek anlamlı pozitifti; dış örnekte ters döndü. Ölçekler arası desen tutarsız — gürültü.',
+    },
+  ]}
+/>
+
+## Nasıl ölçtük
+
+Yön göstergelerini ölçmenin dürüst yolu **uzun-kısa farkıdır.** Yani "al" diyen barların ileri getirisinden, "sat" diyen barların ileri getirisini çıkarırız.
+
+Bunun sebebi önemli: geçtiğimiz yıl kripto piyasası genel olarak yükseldi. Sadece "al sinyallerinden sonra fiyat arttı mı" diye bakarsanız, her gösterge iyi görünür — çünkü her şey arttı. Farkı almak bu genel yükselişi devre dışı bırakır.
+
+Ölçek de taradık: klasik MACD(12,26,9) 15 dakikalık grafikte ~6 saatlik bir pencere görür. Aynı yapıyı 4, 12 ve 32 katına ölçekleyerek günlük ve haftalık eşdeğerlerini de test ettik.
+
+## Klasik kesişim — dış örnek
+
+<AralikGrafik
+  baslik="MACD kesişim sinyali — uzun-kısa getiri farkı, 71 yeni coin"
+  birim="%"
+  birincilAd="kesişim olayı"
+  altyazi="Sıfırın solunda kalmak, sinyalin ters yönde bilgi taşıdığı anlamına gelir. Maliyet (%0,20, iki bacak) henüz düşülmedi."
+  satirlar={[
+    { etiket: '(12,26,9) — 6 saat', deger: -0.05, alt: -0.083, ust: -0.019 },
+    { etiket: '(48,104,36) — 26 saat', deger: -0.024, alt: -0.175, ust: 0.137 },
+    { etiket: '(144,312,108) — 3,2 gün', deger: -0.064, alt: -0.448, ust: 0.381 },
+    { etiket: '(384,832,288) — 8,7 gün', deger: -0.735, alt: -1.562, ust: 0.086 },
+  ]}
+/>
+
+Standart ayarda 191.711 olay ve güven aralığı **sıfırı içermiyor** — ama yanlış taraftan. Bu, gece boyunca ölçtüğümüz onlarca göstergede ilk kez karşılaştığımız durum: sadece işe yaramamak değil, **ters yönde anlamlı olmak.**
+
+Peki tersine kullanılabilir mi? Hayır. −0,050% brüt, maliyet %0,20 (iki bacak gidiş-dönüş). Sinyalin işareti doğru olsa bile büyüklüğü maliyetin dörtte biri.
+
+## Neden MACD, hareketli ortalamadan kötü
+
+Bu sonucun ilginç tarafı, aynı veride **basit hareketli ortalamanın** farklı davranması.
+
+Fiyatın SMA'nın üstünde mi altında mı olduğuna bakan bir kural, ufuk uzadıkça düzgün biçimde iyileşiyor:
+
+<div class="tablo-kutu">
+
+| Bakış | SMA (fiyat > ortalama) | MACD (histogram > 0) |
+|---|---|---|
+| 5 saat | −0,002% | +0,004% |
+| 25 saat | −0,016% | −0,060% |
+| 2,1 gün | +0,008% | −0,074% |
+| 8,3 gün | **+0,313%** | +0,231% |
+| 20,8 gün | **+0,713%** | −0,072% |
+
+</div>
+
+SMA sütunu monoton: kısa ufukta sıfır, ufuk uzadıkça pozitife dönüyor. MACD sütunu zıplıyor — desen yok.
+
+Sebebi yapısal. **MACD iki ortalamanın farkıdır, yani bir yüksek geçiren filtredir.** Trendi taşıyan bilgi *seviyededir* — fiyatın ortalamanın neresinde olduğu. MACD o seviyeyi çıkarıp geriye eğimin gürültüsünü bırakır.
+
+<div class="bulgu">
+<span class="etiket">Bulgu</span>
+SMA'da uzun ufukta bulunan kenar, tam olarak MACD'nin tanım gereği attığı bilgiden geliyor. Bu yüzden MACD'yi uzun ölçeğe taşımak da kurtarmıyor.
+</div>
+
+## Durum kullanımı ve aşırı uyum örneği
+
+Kesişim yerine histogramın işaretini sürekli takip etmeyi de denedik. Burada öğretici bir şey oldu.
+
+<div class="tablo-kutu">
+
+| Ölçek | İç örnek (30 coin) | Dış örnek (71 coin) |
+|---|---|---|
+| (12,26,9) | +0,019% | +0,004% |
+| (48,104,36) | +0,008% | −0,060% |
+| (144,312,108) | **+0,325%** ✓ anlamlı | **−0,074%** |
+| (384,832,288) | −0,203% | +0,231% |
+| (768,1664,576) | **+0,554%** | **−0,072%** |
+
+</div>
+
+İç örnekte 3,2 günlük ölçek güven aralığı sıfırı dışlayacak kadar güçlü görünüyordu: [+0,029, +0,611]. Yeni coinlerde **−0,074**. Tam ayna görüntüsü.
+
+Bu, tek veri setiyle çalışmanın neden yeterli olmadığının temiz bir örneği. İç örnekte "istatistiksel olarak anlamlı" bir sonuç bulmak zor değil — 5 ölçek × 2 kullanım = 10 hücre denerseniz, şansa bir tanesi anlamlı çıkar. Ayırt eden tek şey, **eşiği seçmediğiniz veride** tekrar test etmek.
+
+Bir uyarı işareti daha vardı ve doğru okuduk: ölçekler arası desen **monoton değildi.** Gerçek bir etki genelde düzgün ilerler; zıplayan bir tablo gürültünün imzasıdır.
+
+## Özet
+
+MACD kesişimi, 191 bin olayda ölçüldüğünde yön bilgisi vermiyor — verdiği bilgi ters yönde ve maliyetin dörtte biri büyüklüğünde. Uzun ölçeklere taşımak yardımcı olmuyor, çünkü göstergenin matematiği tam da uzun ufukta işe yarayan bilgiyi filtreleyip atıyor.
+
+Aynı veride basit hareketli ortalama, 8 günden uzun bakışlarda gerçek bir sinyal üretiyor. İki gösterge de aynı fiyat serisinden hesaplanıyor — fark, birinin bilgiyi koruması, diğerinin atmasında.

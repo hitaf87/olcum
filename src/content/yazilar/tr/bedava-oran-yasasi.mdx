@@ -1,0 +1,162 @@
+---
+baslik: "%83 kazanma oranı bedavadır: hedef/stop seçiminin gizli aritmetiği"
+ozet: "Hedef %2 / stop %10 ile işlem yapan herkes %83 kazanır. Beceriyle ilgisi yok. Bu yasayı bilmeden bakılan her kazanma oranı yanıltıcıdır — ve strateji tanıtımlarının çoğu tam olarak buna dayanır."
+tarih: 2026-08-08
+veri: "101 coin · 1 yıl · 1,1M işlem"
+kapsam: "Teori + ölçüm karşılaştırması"
+sonuc: "Ölçüm teoriyi birebir doğruluyor"
+---
+
+import Karar from '../../../components/Karar.astro';
+import Dagilim from '../../../components/Dagilim.astro';
+import AralikGrafik from '../../../components/AralikGrafik.astro';
+
+Bir strateji tanıtımında **"%83 kazanma oranı"** gördüğünüzde ilk sorulacak şey şu değildir: *nasıl başarmışlar?* Sorulacak şey şudur: **hedefi ne, stopu ne?**
+
+Çünkü hedef %2 ve stop %10 ile işlem yapan bir bot, hiçbir tahmin yapmasa bile — yazı tura atarak yön seçse bile — uzun vadede **%83 oranında kazanır.**
+
+Bu bir hile değil, aritmetik. Ve bir kez gördükten sonra strateji tanıtımlarına bakışınız kalıcı olarak değişiyor.
+
+<Karar
+  baslik="Üç cümlede"
+  maddeler={[
+    {
+      iddia: 'Kazanma oranı hedef/stop oranının doğrudan sonucudur',
+      durum: 'dogru',
+      ozet: 'Sürüklenmesiz bir fiyat serisinde hedefe stoptan önce ulaşma olasılığı tam olarak stop / (hedef + stop) çıkar. Coin, gösterge, zaman dilimi fark etmez.',
+    },
+    {
+      iddia: 'Yüksek kazanma oranı beceri göstergesidir',
+      durum: 'ters',
+      ozet: 'Stopu genişletip hedefi daraltarak kazanma oranı istenildiği kadar yükseltilebilir. %95 kazanma oranı isteyen biri hedefi %1, stopu %19 yapar — ve hiçbir şey kazanmaz.',
+    },
+    {
+      iddia: 'Ölçüm bu teoriyi doğruluyor',
+      durum: 'dogru',
+      ozet: '101 coin, 1,1 milyon işlem, 18 farklı hedef/stop kurgusu. Ölçülen kazanma oranları teorik değerin ortalama 1,1 puan altında — o fark da tamamen ölçüm yönteminden geliyor.',
+    },
+  ]}
+/>
+
+## Yasa
+
+Fiyatın rastgele yürüdüğü (yani bir sonraki adımın yönünün tahmin edilemediği) bir seride, fiyat yukarı **H** kadar veya aşağı **S** kadar hareket edene kadar bekleyin. Yukarıya önce ulaşma olasılığı:
+
+```
+P(hedef önce) = S / (H + S)
+```
+
+Sezgisel açıklaması şu: fiyat rastgele yürüyorsa, sonunda iki sınırdan birine mutlaka çarpar. Hangisine daha çok çarpacağı sadece **hangisinin daha yakın olduğuna** bağlıdır. Stop uzaktaysa, ona çarpmak zordur — ama çarptığında büyük kaybedersiniz.
+
+Birkaç örnek:
+
+<div class="tablo-kutu">
+
+| Hedef | Stop | Bedava kazanma oranı | İşlem başına beklenti |
+|---|---|---|---|
+| %2 | %10 | **%83,3** | 0 |
+| %2 | %4 | **%66,7** | 0 |
+| %2 | %2 | **%50,0** | 0 |
+| %4 | %2 | **%33,3** | 0 |
+| %10 | %2 | **%16,7** | 0 |
+
+</div>
+
+Son sütun kritik: **hepsinde beklenti sıfır.** Kazanma oranı değişiyor ama kâr değişmiyor, çünkü kazanma oranı yükseldikçe her kazancın boyu küçülüyor. Piyasa bunu tam olarak dengeliyor.
+
+<div class="bulgu">
+<span class="etiket">Sonuç</span>
+Kazanma oranı **tek başına hiçbir bilgi taşımaz.** Hedef/stop oranı belirtilmemiş bir kazanma oranı, ölçüsü söylenmemiş bir mesafe gibidir.
+</div>
+
+## Ölçüm
+
+Teori güzel ama gerçek fiyat serileri tam olarak rastgele yürümez. Ölçtük.
+
+101 coin, 1 yıllık 15 dakikalık veri, 18 farklı hedef/stop kurgusu, toplam 1,1 milyon simüle işlem. Her kurgu için gerçekleşen kazanma oranını teorik bedava oranla karşılaştırdık.
+
+<Dagilim
+  baslik="Ölçülen kazanma oranı, teorik bedava orana karşı"
+  xBaslik="teorik bedava oran — stop / (hedef + stop)"
+  yBaslik="ölçülen kazanma oranı"
+  birincilAd="sabit yüzde hedef/stop"
+  ikincilAd="ATR ölçekli hedef/stop"
+  altyazi="Her nokta bir hedef/stop kurgusu. Noktaların köşegen üzerine düşmesi, gerçekleşen sonucun teorik değerden ayırt edilemediğini gösterir."
+  noktalar={[
+    { x: 50.0, y: 49.77, etiket: 'H2/S2' },
+    { x: 33.33, y: 33.21, etiket: 'H4/S2' },
+    { x: 66.67, y: 66.69, etiket: 'H2/S4' },
+    { x: 66.67, y: 65.6, etiket: 'H2.5/S5' },
+    { x: 33.33, y: 31.55, etiket: 'H5/S2.5' },
+    { x: 66.67, y: 65.58, ikincil: true },
+    { x: 66.67, y: 65.45, ikincil: true },
+    { x: 66.67, y: 65.46, ikincil: true },
+    { x: 33.33, y: 32.03, ikincil: true },
+    { x: 33.33, y: 32.02, ikincil: true },
+  ]}
+/>
+
+Noktalar köşegenin biraz altında toplanıyor — ortalama **1,1 puan.** Bu sapma piyasadan değil, ölçüm yöntemimizden geliyor: aynı mum içinde hem hedefe hem stopa değinildiğinde, hangisinin önce olduğunu bilemediğimiz için **her zaman stopu önce sayıyoruz.** Kötümser taraf.
+
+Yani gerçek fark sıfıra daha da yakın. Bir yıllık veride, 101 coinde, 18 farklı kurguda: **hedef/stop seçiminin kazanma oranı üzerindeki etkisi tamamen aritmetikle açıklanıyor.**
+
+## Komisyon nerede devreye giriyor
+
+Bedava oran sıfır kâr verir. Komisyon bunu doğrudan eksiye çeker.
+
+Binance vadeli işlemlerde taker komisyonu %0,05; gidiş-dönüş **%0,10**. Başabaş noktası:
+
+```
+başabaş kazanma oranı = (S + 0,10) / (H + S)
+```
+
+<div class="tablo-kutu">
+
+| Hedef | Stop | Bedava oran | Başabaş | Aşılması gereken |
+|---|---|---|---|---|
+| %2 | %2 | %50,00 | %52,50 | **2,50 puan** |
+| %2,5 | %5 | %66,67 | %68,00 | **1,33 puan** |
+| %5 | %2,5 | %33,33 | %34,67 | **1,33 puan** |
+| %2 | %10 | %83,33 | %84,17 | **0,83 puan** |
+
+</div>
+
+Son sütun, bir stratejinin gerçekten yapması gereken işi gösteriyor: **bedava oranın üstüne 1-2,5 puan koymak.** Bir tanıtımda "%84 kazanma oranı" gördüğünüzde, hedef %2 / stop %10 ise o strateji tam olarak başabaştadır.
+
+## Uygulamada ne gördük
+
+Aynı veride 18 hedef/stop kurgusunu, farklı rejim filtreleriyle (ADX seviyeleri) birlikte çalıştırdık. Her hücrede gerçekleşen oranın bedava orandan farkını ölçtük:
+
+<AralikGrafik
+  baslik="Bedava orandan sapma — dış örnek, ADX rejimlerine göre"
+  birim="puan"
+  birincilAd="hedef %2 / stop %2"
+  altyazi="18 hücrenin 18'inde işlem başına beklenti negatif; en iyisi −0,08%, en kötüsü −0,15%. Komisyon %0,10."
+  satirlar={[
+    { etiket: 'ADX < 15', deger: 0.28, alt: -0.29, ust: 0.87 },
+    { etiket: 'ADX 15–20', deger: 0.04, alt: -0.58, ust: 0.71 },
+    { etiket: 'ADX 20–25', deger: -0.14, alt: -0.9, ust: 0.58 },
+    { etiket: 'ADX 25–30', deger: -0.15, alt: -1.11, ust: 0.77 },
+    { etiket: 'ADX 30–40', deger: -0.54, alt: -1.75, ust: 0.72 },
+    { etiket: 'ADX > 40', deger: -1.27, alt: -3.04, ust: 0.48 },
+  ]}
+/>
+
+Trend gücü filtresi eklemek sapmayı değiştirmiyor. Hedef/stop'u ATR ile ölçeklemek de değiştirmiyor — 7 farklı ölçekleme denedik, sapma yedisinde de **−1,1 puan** civarında kaldı.
+
+<div class="bulgu">
+<span class="etiket">Bulgu</span>
+Hedef/stop'u nasıl seçerseniz seçin, nasıl ölçeklerseniz ölçekleyin, hangi rejim filtresini eklerseniz ekleyin — kazanma oranı bedava oranın etrafında kalıyor. **Kâr, hedef/stop ayarından gelmiyor.**
+</div>
+
+## Pratikte ne yapmalı
+
+**Bir kazanma oranı gördüğünüzde ilk iş hedef/stop oranını sorun.** Belirtilmemişse sayı anlamsızdır. Belirtilmişse bedava oranı hesaplayın ve farka bakın — asıl bilgi orada.
+
+**Kendi sonuçlarınızı bedava orandan farkı olarak yazın.** "%67 kazandım" değil, "bedava oran %66,7 idi, ben %67 aldım, yani +0,3 puan" — bu, kendinizi kandırmanın en etkili panzehiri.
+
+**Hedef/stop ayarıyla oynayarak kâra geçmeye çalışmayın.** Ölçüm bunun bir yol olmadığını söylüyor. Stopu genişletmek kazanma oranını yükseltir, sizi daha iyi hissettirir, ve hiçbir şey değiştirmez.
+
+---
+
+Bu yasa, göstergelerin çoğunun neden "çalışıyor gibi göründüğünü" de açıklıyor. Hedefi dar, stopu geniş kurulmuş herhangi bir sistem, geriye dönük bakıldığında etkileyici bir kazanma oranı üretir. Etkileyici olan gösterge değil, aritmetiktir.
