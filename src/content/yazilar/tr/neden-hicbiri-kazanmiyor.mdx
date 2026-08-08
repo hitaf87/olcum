@@ -1,0 +1,187 @@
+---
+baslik: "545 varyant test ettik: kısa vadede en büyük kenar 2,56 baz puan, komisyon 10"
+ozet: "Yirmi beş gösterge ailesi, 545 kural varyantı, 1 dakikadan 7 yıla uzanan veri. Hiçbiri maliyeti aşmadı — ve tek bir ölçüm bunun neden kaçınılmaz olduğunu baştan söylüyordu."
+tarih: 2026-08-08
+veri: "101 coin · 545 varyant · 25 aile"
+kapsam: "Toplu sonuç"
+sonuc: "Duvar strateji seçiminde değil, aritmetikte"
+---
+
+import Karar from '../../../components/Karar.astro';
+import AralikGrafik from '../../../components/AralikGrafik.astro';
+import Cubuk from '../../../components/Cubuk.astro';
+
+Bu sitedeki her yazı tek bir göstergeyi ele alıyor. Bu yazı hepsini bir arada koyuyor — ve ortaya çıkan desen, tek tek bakıldığında görünmeyen bir şey söylüyor.
+
+Yirmi beş aile, 545 kural varyantı test edildi. Hiçbiri işlem maliyetini aşmadı. Ama asıl mesele "hangisi kazanmadı" değil: **hepsinin aynı dar bantta toplanması.**
+
+<Karar
+  baslik="Üç bulgu"
+  maddeler={[
+    {
+      iddia: 'Kısa vadede kullanılabilir bir kenar var',
+      durum: 'ters',
+      ozet: 'Ölçülen en büyük kısa-ufuk etkisi 2,56 baz puan — o da alış-satış sıçraması artefaktı. Gidiş-dönüş komisyon 10 baz puan.',
+    },
+    {
+      iddia: 'Doğru göstergeyi bulmak gerekiyor',
+      durum: 'ters',
+      ozet: 'Rastgele seçilmiş hedef/stop/yön/coin kombinasyonlarının işlem başı beklentisi, özenle seçilmiş 545 varyantla istatistiksel olarak aynı çıktı.',
+    },
+    {
+      iddia: 'Hiçbir yerde kenar yok',
+      durum: 'sifir',
+      ozet: 'Var — ama uzun ufukta. 8 günden uzun bakışlarda trend takibi gerçek bir sinyal üretiyor. Sorun kenarın varlığı değil, büyüklüğü ve gerektirdiği sermaye.',
+    },
+  ]}
+/>
+
+## Tek testte hepsi
+
+Momentum, ortalamaya dönüş, çift işlemi, kırılım, öncülük — bunların hepsi tek bir cümlenin farklı yazılışı: *geçmiş getiri gelecek getiriyi tahmin eder.* Bu cümlenin ölçüsü **otokorelasyondur.**
+
+<Cubuk
+  baslik="Getiri otokorelasyonu — 71 coin, 15 dakikalık barlar"
+  aAd="ortalama korelasyon"
+  bAd="beklenen kazanç (bp)"
+  birim="—"
+  ortakOlcek={false}
+  altyazi="Korelasyon değerleri 100 ile çarpılarak gösterildi. Beklenen kazanç sütunu, o korelasyonun sağlayabileceği azami getiri."
+  satirlar={[
+    { etiket: '15 dakika', not: 'gecikme 1', a: -3.9, b: 2.56 },
+    { etiket: '30 dakika', not: 'gecikme 2', a: -2.0, b: 1.31 },
+    { etiket: '1 saat', not: 'gecikme 4', a: 0.87, b: 0.57 },
+    { etiket: '2 saat', not: 'gecikme 8', a: -0.26, b: 0.17 },
+    { etiket: '4 saat', not: 'gecikme 16', a: 0.04, b: 0.03 },
+    { etiket: '1 gün', not: 'gecikme 96', a: -0.81, b: 0.53 },
+    { etiket: '2 gün', not: 'gecikme 192', a: -0.57, b: 0.37 },
+  ]}
+/>
+
+En büyük değer 15 dakikalık gecikmede: **−0,039.** Bu bile gerçek bir piyasa özelliği değil — fiyatın alış ve satış kotasyonu arasında zıplamasından doğan yapay negatif korelasyon, yani **alış-satış sıçraması.**
+
+Sağlayabileceği azami kazanç **2,56 baz puan.** Gidiş-dönüş komisyon **10 baz puan.**
+
+<div class="bulgu">
+<span class="etiket">Bulgu</span>
+Bu tek ölçüm, tüm doğrusal stratejileri birden sınırlıyor. Otokorelasyon maliyetin dörtte biriyse, o bilgiyi hangi ambalajla kullanırsanız kullanın sonuç değişmez.
+</div>
+
+Sonraki her test bunu farklı yoldan doğruladı: çift işlemi (%70 kazanma oranı, −6 bp beklenti), zaman-serisi geri dönüşü (işaret ters), saat dilimi (dört seansın dördü negatif), açılış aralığı kırılımı (üç varyantın üçü negatif).
+
+## Rastgele seçim kontrolü
+
+En keskin test şu oldu: **hiçbir şey seçmemek.**
+
+Rastgele coinlere, rastgele hedef/stop değerlerine (%1–%10 arası) ve rastgele yönlere işlem açan bir simülasyon kurduk. 1.777 işlem.
+
+<div class="tablo-kutu">
+
+| | İşlem başı beklenti |
+|---|---|
+| Rastgele parametreler | −0,10% (± 0,13) |
+| Özenle seçilmiş 545 varyant | −0,03% ile −0,19% arası |
+| Teorik (sadece komisyon) | **−0,10%** |
+
+</div>
+
+Rastgele seçim, komisyondan istatistiksel olarak ayırt edilemiyor. Ve 545 optimize edilmiş varyantın hepsi **aynı bantta.**
+
+Slot sayısını artırmak — yani çeşitlendirmek — sonucu da değiştirmiyor:
+
+<div class="tablo-kutu">
+
+| Eşzamanlı pozisyon | Ort. işlem | İşlem başı | Medyan bileşik | En kötü | En iyi |
+|---|---|---|---|---|---|
+| 1 | 153 | −0,094% | −34,3% | −77,4% | +117,0% |
+| 5 | 787 | −0,056% | −5,9% | −54,5% | +50,2% |
+| 10 | 1.530 | −0,132% | −22,9% | −41,2% | +55,2% |
+| 20 | 3.028 | −0,126% | −17,1% | −34,3% | +6,8% |
+
+</div>
+
+Çeşitlendirme **uçları törpülüyor, ortalamayı taşımıyor.** 1 pozisyonda sonuçlar −77% ile +117% arasında savruluyor; 20 pozisyonda −34% ile +7% arasına sıkışıyor. Medyan hep negatif. Yani daha çok pozisyon açmak sizi kurtarmıyor, **daha kesin şekilde ortalamaya götürüyor** — ve o ortalama komisyon kadar negatif.
+
+## Kenar nerede başlıyor
+
+Şimdi işin diğer yüzü. Aynı ölçümü ufku uzatarak tekrarladığımızda tablo değişiyor.
+
+Fiyatın hareketli ortalamanın üstünde mi altında mı olduğuna bakan basit bir kural, bakış penceresi büyüdükçe düzgün biçimde iyileşiyor:
+
+<AralikGrafik
+  baslik="Uzun-kısa getiri farkı, bakış penceresine göre — dış örnek (71 coin)"
+  birim="%"
+  esik={0.2}
+  esikEtiket="%0,20 maliyet"
+  birincilAd="fark (fiyat>SMA eksi fiyat<SMA)"
+  altyazi="Kısa ufuklarda değer sıfır ve net getiri tam olarak maliyet kadar negatif. Geçiş ~8 günlük bakışta oluyor."
+  satirlar={[
+    { etiket: '5 saat', deger: -0.002, alt: -0.023, ust: 0.02 },
+    { etiket: '25 saat', deger: -0.016, alt: -0.109, ust: 0.087 },
+    { etiket: '2,1 gün', deger: 0.008, alt: -0.152, ust: 0.173 },
+    { etiket: '4,2 gün', deger: 0.022, alt: -0.282, ust: 0.333 },
+    { etiket: '8,3 gün', deger: 0.313, alt: -0.183, ust: 0.853 },
+    { etiket: '14,6 gün', deger: 0.31, alt: -0.483, ust: 1.082 },
+    { etiket: '20,8 gün', deger: 0.713, alt: -0.291, ust: 1.707 },
+  ]}
+/>
+
+Kısa ufuklarda değer sıfır ve komisyon sonrası tam olarak **−0,20%** — yani hiçbir şey yok, sadece maliyet ödeniyor. Sekiz günlük bakışta pozitife dönüyor. İç örnekte de aynı desen.
+
+Güven aralıkları geniş — bir yılda 20 günlük bakışla coin başına ancak ~17 bağımsız pencere oluyor. Bu tablo tek başına "çalışıyor" demiyor. Ama **nerede olmadığını kesin, nerede olabileceğini işaretle** gösteriyor.
+
+Ve gösterdiği yer bilinen bir yer: 7 yıllık günlük veriyle test edilen trend takibi, yıllık +%24 ve Sharpe 0,95 veriyor. 73 ayın 47'si pozitif, iki alt dönem de pozitif.
+
+## Neden bu kenar da çözüm değil
+
+Kenar gerçek ama **yüzde olarak küçük.** Yıllık %24'ü paraya çevirelim:
+
+<div class="tablo-kutu">
+
+| Sermaye | Yıllık kazanç | Aylık ortalama |
+|---|---|---|
+| 100 $ | 24 $ | 2 $ |
+| 500 $ | 120 $ | 10 $ |
+| 5.000 $ | 1.200 $ | 100 $ |
+| 50.000 $ | 12.000 $ | 1.000 $ |
+
+</div>
+
+Üstelik maksimum %31 geri çekilmeyle — yani bir noktada hesabın üçte biri erimiş olacak ve o an bırakmamak gerekecek.
+
+Ek bir kısıt daha var: bu strateji çeşitlendirmeye bağımlı. Eşzamanlı pozisyon sayısı 40'tan 10'a düştüğünde Sharpe 0,91'den 0,05'e iniyor. Yani küçük hesapla uygulanamıyor — 5 dolarlık asgari emir büyüklüğüyle ~40 pozisyon, ~200 dolar notional, ~100 dolar özkaynak demek.
+
+## Maliyeti düşürmek de kapalı
+
+Akla gelen son çıkış yolu: komisyonu yapısal olarak düşürmek. Maker emirle taker yerine %0,02 ödemek, ya da doğrudan spread'i cebe atmak.
+
+Aynı 90 dakikalık canlı ölçümde spread'leri de kaydettik:
+
+<div class="tablo-kutu">
+
+| 24 saatlik hacim | Medyan spread | Maker gidiş-dönüş | Fark |
+|---|---|---|---|
+| > 1.000 M$ (BTC, ETH) | 0,05 bp | 4 bp | <span class="olumsuz">−3,95</span> |
+| 100–300 M$ | 1,92 bp | 4 bp | <span class="olumsuz">−2,08</span> |
+| < 30 M$ | 3,09 bp | 4 bp | <span class="olumsuz">−0,91</span> |
+
+</div>
+
+Hiçbir dilimde spread maker ücretini karşılamıyor — ve bu, ters seçim (fiyat hareket ettiğinde hep yanlış taraftan doldurulmak) hesaba katılmadan önce.
+
+Yönlü bir stratejide maker kullanmak da kurtarmıyor: maliyet 10 baz puandan 4'e düşüyor ama ölçülen kenar 0–3 baz puan. Eksiden eksiye gidiyorsunuz, sadece daha yavaş.
+
+## Sonuç
+
+545 varyantın hepsi aynı yere çıktı çünkü hepsi aynı fiyat serisinden aynı büyüklükte bilgi çıkarıyor. Duvar strateji seçiminde değil, **aritmetikte**:
+
+```
+kısa ufukta ölçülen en büyük kenar : 2,56 bp
+gidiş-dönüş komisyon               : 10 bp
+```
+
+Bu, "daha iyi bir gösterge bulunca aşılır" türü bir engel değil. Kenarların hepsi maliyetin onda biri ile otuz üçte biri arasında ve bu oran, gösterge değiştirerek kapanmıyor.
+
+Gerçek kenar uzun ufukta duruyor — ama orada da sorun bitmiyor: yüzde küçük olduğu için anlamlı gelir büyük sermaye istiyor, ve strateji çeşitlendirmeye bağımlı olduğu için küçük hesapla uygulanamıyor.
+
+Bu sitedeki her ölçüm bu iki cümlenin ayrıntısı.

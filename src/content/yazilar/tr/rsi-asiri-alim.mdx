@@ -1,0 +1,124 @@
+---
+baslik: "RSI 70 aşırı alım mı? 982.000 mumda ölçtük — ve yön beklenenin tersi"
+ozet: "RSI 75 üstü barlar, sonraki dönemde daha çok yükseliyor. Klasik 'aşırı alım, satılır' yorumunun tam tersi. Ama iç örnekteki bu etki 71 yeni coinde tamamen kayboldu."
+tarih: 2026-08-08
+veri: "101 coin · 1 yıl · 1,65M bar"
+kapsam: "Örneklem dışı doğrulamalı"
+sonuc: "İç örnekte ters yön, dış örnekte sıfır"
+---
+
+import Karar from '../../../components/Karar.astro';
+import Cubuk from '../../../components/Cubuk.astro';
+import AralikGrafik from '../../../components/AralikGrafik.astro';
+
+RSI'ın en yaygın öğretilen kullanımı: **70 üstü aşırı alım, satış düşün; 30 altı aşırı satım, alım düşün.**
+
+Bu cümle o kadar çok tekrarlanıyor ki doğruluğu neredeyse hiç sorgulanmıyor. Ölçtük — ve iki sürpriz çıktı.
+
+<Karar
+  baslik="Sonuç"
+  maddeler={[
+    {
+      iddia: 'RSI 70 üstü aşırı alımdır, düşüş gelir',
+      durum: 'ters',
+      ozet: 'İç örnekte RSI>75 olan barlar, taban orandan 3,48 puan DAHA İYİ. Yani düşüş değil devam. Denenen 36 kuralın 36’sı momentum yönünde.',
+    },
+    {
+      iddia: 'Bu etki gerçek ve kullanılabilir',
+      durum: 'sifir',
+      ozet: '71 yeni coinde etki +0,43 puana düştü ve güven aralığı sıfırı içeriyor. İç örnekteki 3,48 puan aşırı uyumdu.',
+    },
+    {
+      iddia: 'RSI’ı BB ve hacimle birleştirmek güçlendirir',
+      durum: 'sifir',
+      ozet: 'Üçlü kesişim (+3,43) tek başına RSI’ı (+3,48) geçemedi. Üçü de aynı fiyat serisinden türetildiği için birleşim yeni bilgi eklemiyor, sadece örneklemi yarıya indiriyor.',
+    },
+  ]}
+/>
+
+## Kurgu
+
+101 coin, 1 yıllık 15 dakikalık veri. Her bar için sabit hedef ve stop (%2 / %2, yani simetrik) koyup hangisine önce ulaşıldığını ölçtük.
+
+Simetrik hedef/stop seçilmesinin sebebi var: bu kurguda **bedava kazanma oranı tam olarak %50'dir.** Yani yön bilgisi olmayan bir kural %50 alır. Bu sayede RSI'ın kattığı şey doğrudan görünür hale gelir.
+
+Karşılaştırma tabanı, aynı yöntemle ölçülen **tüm barların** ortalaması. İç örnekte %47,77, dış örnekte %48,31 — bu, mum içi sıralamada stopu her zaman önce saymamızdan gelen kötümser sapma. Her iki grupta da aynı olduğu için fark temiz kalıyor.
+
+## İç örnek: yön beklenenin tersi
+
+<Cubuk
+  baslik="Koşula göre LONG kazanma oranı — tabandan fark (iç örnek, 30 coin)"
+  aAd="tabandan fark"
+  birim="puan"
+  altyazi="Pozitif değer, o koşuldaki barların sonrasında fiyatın DAHA ÇOK yükseldiği anlamına gelir. Klasik yorum negatif bekler."
+  satirlar={[
+    { etiket: 'RSI > 75', not: '8.145 olay', a: 3.48 },
+    { etiket: 'RSI>75 & hacim>1,5x', not: '5.214 olay', a: 3.25 },
+    { etiket: 'RSI>75 & z>2 & hacim>1,5x', not: '4.024 olay', a: 3.43 },
+    { etiket: 'RSI>75 & z>2', not: '4.630 olay', a: 2.9 },
+    { etiket: 'z>2 & hacim>1,5x', not: '18.290 olay', a: 0.97 },
+    { etiket: 'z > 2 (BB üstü)', not: '29.262 olay', a: 0.59 },
+    { etiket: 'hacim > 1,5x', not: '95.218 olay', a: 0.33 },
+  ]}
+/>
+
+RSI 75 üstü barlar, taban orandan **3,48 puan daha iyi.** Yani yükseliş devam ediyor, dönmüyor.
+
+Bunu 36 farklı eşik kombinasyonuyla taradık — RSI 65/70/75, bant z-skoru 1,5/2,0/2,5, hacim 1x/1,5x/2x/3x. **Otuz altısının otuz altısı momentum yönünde.** Tek bir hücre bile "aşırı alım sonrası düşüş" göstermedi.
+
+<div class="bulgu">
+<span class="etiket">Bulgu</span>
+"RSI 70 aşırı alımdır, satılır" cümlesi, ölçümde tam tersi yönde çıkıyor. Yukarı kırıp momentum kazanmış bir fiyat, kısa vadede devam etme eğiliminde.
+</div>
+
+## Birleştirmek işe yaramıyor
+
+Tabloda dikkat çeken bir başka şey var: **üçlü kesişim (+3,43), tek başına RSI'ı (+3,48) geçemiyor.** Hatta biraz geride.
+
+Sebebi yapısal. RSI, bant z-skoru ve hacim patlaması — üçü de aynı OHLCV serisinden hesaplanıyor. RSI'ı 75'in üstünde olan bir mumun zaten z-skoru yüksektir, zaten hacmi artmıştır. Bunlar bağımsız bilgi kaynakları değil, **aynı olayın üç farklı ölçümü.**
+
+Üst üste koyunca yeni bilgi gelmiyor; sadece örneklem 8.145'ten 4.024'e düşüyor.
+
+Bu, "tek gösterge güvenilmez, birkaçını birleştir" tavsiyesinin neden çoğu zaman işe yaramadığının açıklaması. Birleştirme **seçer, bilgilendirmez.** Yeni bilgi ancak gerçekten farklı bir kaynaktan gelir.
+
+## Dış örnek: etki kayboluyor
+
+Eşikleri 30 coinde seçtik. Kuralı değiştirmeden 71 yeni coinde çalıştırdık.
+
+<AralikGrafik
+  baslik="Aynı koşullar, hiç bakılmamış 71 coinde"
+  birim="puan"
+  birincilAd="tabandan fark, dış örnek"
+  altyazi="Yedi koşulun hiçbiri pozitif değil. Üçlü kesişim en kötüsü. İç örnekteki yapı yeni veride yok."
+  satirlar={[
+    { etiket: 'RSI > 75', deger: 0.43, alt: -1.96, ust: 2.81 },
+    { etiket: 'hacim > 1,5x', deger: 0.04, alt: -1.23, ust: 1.33 },
+    { etiket: 'z > 2', deger: -0.55, alt: -2.02, ust: 0.94 },
+    { etiket: 'RSI>75 & hacim>1,5x', deger: -0.53, alt: -2.54, ust: 1.51 },
+    { etiket: 'RSI>75 & z>2', deger: -0.64, alt: -2.89, ust: 1.6 },
+    { etiket: 'üçlü kesişim', deger: -1.15, alt: -3.27, ust: 0.99 },
+  ]}
+/>
+
+İç örnekte +3,48 olan RSI etkisi, dış örnekte **+0,43** ve güven aralığı sıfırı içeriyor. Üçlü kesişim −1,15'e düşüyor.
+
+## Kazansaydı bile yetmezdi
+
+Bir ayrıntı daha var ve önemli. İç örnekteki en iyi sonuç bile kâr üretmiyordu:
+
+```
+üçlü kesişim, iç örnek : %51,19
+başabaş (hedef=stop=%2 + komisyon) : %52,50
+```
+
+Aradaki 1,31 puanlık açık, komisyonun tam olarak kapladığı yer. Yani etki gerçek olsaydı bile, işlem maliyetini aşamıyordu.
+
+Bu, ölçümlerimizde tekrar tekrar karşılaştığımız desen: kısa vadeli göstergelerde bulunan kenarlar gerçek olabiliyor ama büyüklükleri komisyonun onda biri ile otuz üçte biri arasında kalıyor.
+
+## Pratikte ne kalıyor
+
+**"RSI 70 aşırı alımdır" ifadesini ters yönde okuyun** — en azından kripto vadeli işlemlerde, 15 dakikalık ölçekte. Ölçüm bunu 36 kuralın 36'sında aynı yönde gösterdi. Ama bu bilgiyle işlem açmayın: dış örnekte etki kayboluyor.
+
+**Gösterge birleştirmenin sınırını bilin.** Aynı fiyat serisinden türeyen göstergeler birbirini doğrulamaz, tekrarlar. Üç göstergenin aynı anda sinyal vermesi, bir göstergenin üç kez sinyal vermesinden farklı değildir.
+
+**İç örnek sonucuna güvenmeyin.** Bu yazıdaki +3,48'lik etki, tek veri setiyle çalışan biri için ikna edici görünürdü: 8.145 olay, düzgün monoton eşik yapısı, tutarlı yön. Yeni coinlerde hiçbiri kalmadı.
